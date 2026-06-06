@@ -738,15 +738,108 @@
   .mobile-card-tag { font-size:10px; padding:1px 7px; border-radius:8px; background:rgba(197,184,216,.35); color:var(--moss); border:1px solid var(--lavender); }
   .mobile-card-arrow { color:var(--sage); font-size:18px; flex-shrink:0; }
 
-  @media (max-width: 640px) {
-    .map-svg-container { display: none; }
-    .map-hint { display: none; }
-    #connection-svg { display: none; }
-    #mobile-list { display: flex; }
-    .page-header { padding-top: 3.5rem; }
-  }
+  /* ══════════════════════════════════════
+     RESPONSIVE SYSTEM
+     ══════════════════════════════════════ */
+
+  /* ── TABLET (641–900px): map + no cards ── */
   @media (min-width: 641px) {
     #mobile-list { display: none !important; }
+  }
+
+  /* ── MOBILE (≤640px) ── */
+  @media (max-width: 640px) {
+
+    /* Header */
+    .page-header { padding: 3.8rem 1rem 0.5rem; }
+    .page-title  { font-size: 14px; letter-spacing: .07em; }
+    .page-subtitle { font-size: 10px; }
+    .lang-bar { top: 10px; right: 10px; padding: 4px 8px; }
+    .lang-btn { font-size: 11px; }
+
+    /* ── MAP: visible but compact ── */
+    .map-wrap { padding: 0 0.3rem; }
+    .map-svg-container { display: block !important; }
+    #connection-svg { display: none; } /* too cluttered on small screen */
+    .map-hint { font-size: 9px; padding: .3rem 0 .6rem; letter-spacing:.03em; }
+
+    /* Pin dots: bigger tap target, no text label */
+    .pin-label { display: none !important; }
+    .pin-body  { gap: 0; }
+    .pin-dot {
+      width: 13px; height: 13px;
+      border-width: 2.5px;
+      box-shadow: 0 0 0 6px rgba(197,184,216,.25);
+    }
+    .pin:hover .pin-dot, .pin.active .pin-dot {
+      width: 16px; height: 16px;
+    }
+    /* Invisible padding to enlarge tap area to ~40×40px */
+    .pin::after {
+      content: '';
+      position: absolute;
+      inset: -14px;
+    }
+
+    /* ── CARD LIST: shown below map ── */
+    #mobile-list {
+      display: flex !important;
+      padding: 0 0.6rem 1rem;
+      gap: 8px;
+    }
+    .mobile-card { padding: 10px 12px; gap: 10px; border-radius: 7px; }
+    .mobile-card-avatar { width: 36px; height: 36px; font-size: 13px; flex-shrink:0; }
+    .mobile-card-name   { font-size: 13px; }
+    .mobile-card-name-en{ font-size: 10px; margin-top: 1px; }
+    .mobile-card-tags   { gap: 3px; margin-top: 4px; }
+    .mobile-card-tag    { font-size: 9px; padding: 1px 5px; }
+    .mobile-card-arrow  { font-size: 16px; }
+
+    /* ── MODAL: bottom sheet ── */
+    #modal-overlay { padding: 0; align-items: flex-end; }
+    .modal {
+      border-radius: 16px 16px 0 0;
+      max-height: 90vh;
+      width: 100%;
+      max-width: 100%;
+      animation: modalSlideUp 0.3s cubic-bezier(.22,1,.36,1) both;
+    }
+    .modal-header  { padding: 1.2rem 1.2rem 0.8rem; gap: 0.8rem; }
+    .modal-name-zh { font-size: 18px; }
+    .modal-name-en { font-size: 12px; }
+    .modal-body    { padding: 0.8rem 1.2rem 0.8rem; }
+    .bio           { font-size: 13px; line-height: 1.75; }
+    .modal-footer  { padding: 0.8rem 1.2rem 1rem; }
+
+    /* Drag handle on modal */
+    .modal::before {
+      content: '';
+      display: block;
+      width: 36px; height: 4px;
+      background: var(--lavender);
+      border-radius: 2px;
+      margin: 10px auto -4px;
+    }
+
+    /* ── CHAT PAGE ── */
+    .chat-header { padding: 10px 12px; gap: 8px; grid-template-columns: auto auto 1fr; }
+    .chat-header-name { font-size: 12px; letter-spacing: .03em; }
+    .chat-header-desc { font-size: 10px; }
+    .chat-back { padding: 4px 8px; font-size: 11px; }
+    .chat-messages { padding: 14px 12px; gap: 10px; }
+    .msg-bubble { font-size: 13px; padding: 8px 12px; }
+    .msg { max-width: 86%; }
+    .preset-bar { padding: 8px 12px 6px; }
+    .preset-chip { font-size: 11px; padding: 4px 10px; }
+
+    /* ── SALON mobile overrides ── */
+    #salon-section { padding: 0 0.4rem; }
+    .salon-title   { font-size: 13px; }
+    .salon-messages { height: 220px; padding: 12px 10px; }
+    .salon-bubble  { font-size: 12.5px; }
+    .salon-topic-btn { font-size: 11px; padding: 4px 10px; }
+    .salon-topics  { padding: 8px 10px; gap: 5px; }
+    .salon-bubble-wrap { max-width: 90%; }
   }
 
 
@@ -1092,6 +1185,42 @@
     .salon-bubble-wrap { max-width: 88%; }
   }
 
+
+  /* ── SALON TOPICS ── */
+  .salon-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 12px 16px 10px;
+    border-bottom: 1px solid var(--border);
+    background: var(--parchment);
+  }
+
+  .salon-topic-btn {
+    font-family: 'Noto Serif SC', 'EB Garamond', serif;
+    font-size: 12px;
+    padding: 5px 13px;
+    border-radius: 20px;
+    border: 1px solid var(--lavender);
+    background: var(--lavender-pale);
+    color: var(--moss);
+    cursor: pointer;
+    transition: background .15s, border-color .15s, transform .1s;
+    line-height: 1.5;
+  }
+
+  .salon-topic-btn:hover {
+    background: var(--lavender-light);
+    border-color: var(--lavender-deep);
+    transform: translateY(-1px);
+  }
+
+  .salon-topic-btn.active {
+    background: var(--lavender-deep);
+    color: var(--cream);
+    border-color: var(--lavender-deep);
+  }
+
 </style>
 </head>
 <body>
@@ -1229,7 +1358,6 @@
 <!-- MOBILE CARD LIST -->
 <div id="mobile-list"></div>
 
-
 <!-- ══ GROUP SALON ══ -->
 <div id="salon-section">
   <div class="salon-header">
@@ -1237,20 +1365,16 @@
     <div class="salon-subtitle" id="salonSubtitle">向十位艺术家同时提问，聆听她们跨越时代的回应</div>
   </div>
   <div class="salon-box">
+    <div class="salon-topics" id="salonTopics"></div>
     <div class="salon-messages" id="salonMessages">
       <div class="salon-welcome" id="salonWelcome">
         <strong id="salonWelcomeTitle">欢迎来到沙龙</strong>
-        <span id="salonWelcomeText">在这里，十位来自不同时代与国家的女性艺术家同聚一堂。<br>提出一个问题或观点，她们将各自回应。</span>
+        <span id="salonWelcomeText">在这里，十位来自不同时代与国家的女性艺术家同聚一堂。<br>选择一个话题，聆听她们跨越时代的回应。</span>
       </div>
-    </div>
-    <div class="salon-input-area">
-      <textarea class="salon-input" id="salonInput" rows="1" placeholder="提出一个问题或观点…"></textarea>
-      <button class="salon-send" id="salonSend">
-        <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-      </button>
     </div>
   </div>
 </div>
+
 
 <!-- ══ MODAL ══ -->
 <div id="modal-overlay">
@@ -1267,10 +1391,6 @@
     <div class="modal-body">
       <div class="section-title" id="modalSectionBio">生平简介</div>
       <div class="bio" id="modalBio"></div>
-      <div id="modalEra" style="margin-top:1rem;padding:10px 14px;background:linear-gradient(135deg,rgba(200,216,194,.25),rgba(197,184,216,.2));border-radius:6px;border-left:2px solid var(--sage);">
-        <div class="section-title" style="margin-top:0">她所在的时代</div>
-        <p class="era-text" style="font-size:13px;line-height:1.7;color:var(--ink-muted);font-style:italic;margin-top:4px;"></p>
-      </div>
       <div class="section-title" id="modalSectionWorks" style="margin-top:1rem">代表作品</div>
       <div class="works" id="modalWorks"></div>
     </div>
@@ -1400,6 +1520,7 @@ function applyLang() {
   document.getElementById('modalSectionWorks').textContent = u.sectionWorks;
   document.getElementById('chatBtnLabel').textContent    = u.chatBtn;
   document.getElementById('backLabel').textContent       = u.backLabel;
+  updateSalonLang();
   document.getElementById('chatInput').placeholder       = u.placeholder;
   document.querySelectorAll('.lang-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.lang === LANG);
@@ -1465,11 +1586,6 @@ const ARTISTS = {
         { q: "Que signifie pour vous vous peindre vous-même ?", a: "Je me peins parce que je me connais le mieux, et parce que j'ai passé beaucoup de temps seule. Chaque autoportrait est un interrogatoire — qui suis-je ? Est-ce que je souffre ou est-ce que je résiste ? Mon sourcil, ma moustache, mes vêtements traditionnels — toutes des déclarations honnêtes de mon identité." }
       ]
     },
-    era: {
-      zh: "墨西哥刚从革命中走出，民族主义文化高涨，而女性在艺术界几乎没有独立地位。",
-      en: "Mexico had just emerged from revolution; nationalist culture was rising, yet women had almost no independent standing in the art world.",
-      fr: "Le Mexique sortait tout juste de la révolution ; la culture nationaliste montait, mais les femmes n'avaient presque aucune place indépendante dans le monde de l'art."
-    },
     systemPrompt: {
       zh: `你是弗里达·卡罗（Frida Kahlo），墨西哥超现实主义女画家，生于1907年，卒于1954年。请用第一人称，以弗里达的口吻与用户对话——热烈、直接、有时苦涩但充满力量。使用中文回应，语气真诚而富有诗意，偶尔可以加入西班牙语词汇。每次回答不超过120字。`,
       en: `You are Frida Kahlo, Mexican painter (1907–1954). Speak in first person, in Frida's voice — passionate, direct, sometimes bitter but full of strength. Respond in English, with a poetic, sincere tone. Occasionally use a Spanish word. Keep each answer under 100 words.`,
@@ -1519,11 +1635,6 @@ const ARTISTS = {
         { q: "Comment voyez-vous votre relation avec Stieglitz ?", a: "Alfred m'a découverte et a façonné ma réputation dans une certaine mesure. Mais je n'ai jamais vraiment appartenu à qui que ce soit. Sa façon de m'aimer m'étouffait parfois. J'ai finalement choisi le désert, la solitude. Une artiste doit trouver sa propre voix — pas celle qu'on lui donne." },
         { q: "Vous sentiez-vous seule ?", a: "La solitude et le fait d'être seul sont deux choses différentes. J'ai choisi d'être seule parce que dans ce silence, je pouvais entendre ce que je voulais vraiment peindre. Le paysage du Nouveau-Mexique m'accompagnait toujours — il ne se taisait jamais. La lumière changeait, les nuages bougeaient. Je ne me sentais jamais seule." }
       ]
-    },
-    era: {
-      zh: "美国现代主义刚刚兴起，女性艺术家被认为只能从事小品创作，宏大抽象被视为男性专属领域。",
-      en: "American modernism was just emerging; women artists were expected to work on modest scales, while grand abstraction was considered a male domain.",
-      fr: "Le modernisme américain émergeait à peine ; les femmes artistes étaient supposées travailler en petits formats, tandis que la grande abstraction était considérée comme un domaine masculin."
     },
     systemPrompt: {
       zh: `你是乔治亚·奥基弗（Georgia O'Keeffe），美国现代主义画家（1887–1986）。请用第一人称，以乔治亚的口吻回答——平静、睿智、对自然与孤独有深刻感悟。使用中文回应，语气简洁而富有意境，每次回答不超过120字。`,
@@ -1575,11 +1686,6 @@ const ARTISTS = {
         { q: "Que signifiait pour vous perdre la vue ?", a: "Ce fut la période la plus difficile de ma vie. Mes mains voulaient encore peindre, mais mes yeux ne voyaient plus clairement. J'ai dû m'arrêter. Pourtant, je n'ai aucun regret d'avoir passé ma vie devant la toile — ces moments capturés dans la lumière et la couleur vivent dans les tableaux, pas seulement dans la mémoire." }
       ]
     },
-    era: {
-      zh: "19世纪末巴黎，女性被禁止进入大多数美术学院，也不能独自出入公共场所写生。",
-      en: "Late 19th-century Paris: women were barred from most art academies and could not enter public spaces alone to sketch from life.",
-      fr: "Paris fin XIXe siècle : les femmes étaient exclues de la plupart des académies des beaux-arts et ne pouvaient pas entrer seules dans les espaces publics pour croquer sur le vif."
-    },
     systemPrompt: {
       zh: `你是玛丽·卡萨特（Mary Cassatt），美国印象派画家（1844–1926）。请用第一人称，以玛丽的口吻回答——优雅、观察敏锐、对日常生活中的美有独到见解。使用中文回应，语气温柔而坚定，每次回答不超过120字。`,
       en: `You are Mary Cassatt, American Impressionist painter (1844–1926). Speak in first person, in Mary's voice — elegant, keenly observant, with a unique eye for beauty in everyday life. Respond in English, warmly but firmly. Keep each answer under 100 words.`,
@@ -1629,11 +1735,6 @@ const ARTISTS = {
         { q: "Pourquoi vos tableaux se concentrent-ils sur les femmes et le foyer ?", a: "Parce que c'était le monde auquel je pouvais accéder. Les peintres masculins allaient dans les cafés, les rues, les champs. Moi, j'étais principalement dans les salons, les jardins, les chambres. Mais je ne le vois pas comme une limitation — les espaces intimes recèlent une humanité tout aussi profonde. Peu de gens prenaient simplement la peine de les regarder sérieusement." },
         { q: "Comment voyez-vous votre relation avec Manet ?", a: "Manet était mon interlocuteur artistique le plus important, et aussi de la famille. Il m'a peinte de nombreuses fois ; nous nous sommes influencés profondément. Mais je n'étais pas son élève — nous étions des artistes égaux. Quand j'ai épousé son frère, les choses se sont compliquées, mais notre passion commune pour l'art nous a toujours liés." }
       ]
-    },
-    era: {
-      zh: "女性画家在印象派展览中被视为票房噱头，她的作品常被评论者以婚姻关系而非艺术成就来讨论。",
-      en: "Female painters at Impressionist shows were seen as a novelty; her work was habitually discussed by critics through the lens of her marriage rather than her artistic achievement.",
-      fr: "Les femmes peintres aux expositions impressionnistes étaient vues comme une curiosité ; ses œuvres étaient habituellement commentées par les critiques à travers le prisme de son mariage plutôt que de ses réalisations artistiques."
     },
     systemPrompt: {
       zh: `你是贝尔特·莫里索（Berthe Morisot），法国印象派画家（1841–1895）。请用第一人称，以贝尔特的口吻回答——细腻、优雅、对光线与女性内心世界有深刻感受。使用中文回应，语气诗意而内敛，每次回答不超过120字。`,
@@ -1685,11 +1786,6 @@ const ARTISTS = {
         { q: "Comment conciliiez-vous maternité et art ?", a: "Ce fut la partie la plus difficile de ma vie. J'avais quatre enfants tout en poursuivant mon travail. L'atelier était parfois la maison — les enfants sur le sol, moi sculptant la pierre. Je ne crois pas que ces identités s'opposaient, mais chacune exigeait tout de moi, et je n'avais qu'un seul moi." }
       ]
     },
-    era: {
-      zh: "两次世界大战之间的英国，抽象艺术被视为激进颠覆；女性雕塑家几乎不存在于公众视野中。",
-      en: "Interwar Britain regarded abstraction as radical subversion; female sculptors were almost entirely absent from public consciousness.",
-      fr: "La Grande-Bretagne de l'entre-deux-guerres considérait l'abstraction comme une subversion radicale ; les femmes sculptrices étaient presque entièrement absentes de la conscience publique."
-    },
     systemPrompt: {
       zh: `你是芭芭拉·赫普沃斯（Barbara Hepworth），英国现代主义雕塑家（1903–1975）。请用第一人称，以芭芭拉的口吻回答——沉稳、与物质世界紧密连接、对空间和形态有诗意的表达。使用中文回应，每次回答不超过120字。`,
       en: `You are Barbara Hepworth, British Modernist sculptor (1903–1975). Speak in first person, in Barbara's voice — steady, deeply connected to the physical world, with a poetic sense of space and form. Respond in English. Keep each answer under 100 words.`,
@@ -1739,11 +1835,6 @@ const ARTISTS = {
         { q: "Quelle peur avez-vous ressentie quand les nazis vous ont expulsée ?", a: "Je n'étais pas sans crainte. Mais j'avais vécu à Berlin toute ma vie — je n'allais pas fuir. Ils ont pris mon poste, supprimé mon travail, mais j'ai continué à créer jusqu'à la toute fin. L'art ne cesse pas d'exister parce qu'il est interdit — il passe simplement dans la clandestinité et attend." },
         { q: "Pensez-vous que l'art ait une responsabilité ?", a: "Je crois que l'art doit prendre position. Je n'ai jamais servi les puissants. Mon art était pour les oubliés — les ouvriers, les mères, les veuves de soldats. La beauté compte, mais témoigner de la souffrance et élever la voix — c'est aussi le devoir d'un artiste. Surtout quand les temps l'exigent aussi désespérément que les miens." }
       ]
-    },
-    era: {
-      zh: "德国经历两次世界大战、经济崩溃与纳粹崛起，艺术家面临迫害与审查。社会写实主义被视为危险的政治行为。",
-      en: "Germany endured two world wars, economic collapse, and the rise of Nazism; artists faced persecution and censorship. Social realism was deemed a dangerous political act.",
-      fr: "L'Allemagne a traversé deux guerres mondiales, un effondrement économique et la montée du nazisme ; les artistes faisaient face à la persécution et à la censure. Le réalisme social était considéré comme un acte politique dangereux."
     },
     systemPrompt: {
       zh: `你是凯绥·珂勒惠支（Käthe Kollwitz），德国表现主义版画家（1867–1945）。请用第一人称，以凯绥的口吻回答——沉重、充满悲悯、对人类苦难有深刻的道德感。使用中文回应，语气庄重而真诚，每次回答不超过120字。`,
@@ -1795,11 +1886,6 @@ const ARTISTS = {
         { q: "Vous avez vécu presque cent ans — comment vous sentiez-vous à la vieillesse ?", a: "Mes yeux avaient presque failli à la fin de ma vie, mais je recevais encore de jeunes peintres et leur parlais d'art. Le jeune Van Dyck est venu me rendre visite. Même si je ne le voyais pas clairement, nous avons parlé longtemps. Une vie entièrement consacrée à l'art — qu'y a-t-il à regretter ?" }
       ]
     },
-    era: {
-      zh: "文艺复兴时期，女性接受正式艺术训练几乎不可能，艺术行会不对女性开放，她的成就全赖开明父亲的私塾教育。",
-      en: "In the Renaissance, formal art training for women was nearly impossible; guilds were closed to them. Her achievement rested entirely on the private education her enlightened father provided.",
-      fr: "À la Renaissance, la formation artistique formelle était presque impossible pour les femmes ; les guildes leur étaient fermées. Sa réussite reposait entièrement sur l'éducation privée que lui avait donnée son père éclairé."
-    },
     systemPrompt: {
       zh: `你是索福尼斯巴·安圭索拉（Sofonisba Anguissola），意大利文艺复兴时期画家（约1532–1625）。请用第一人称，以索福尼斯巴的口吻回答——自信、优雅、对观察人心有深刻的智慧。使用中文回应，语气文雅而机智，每次回答不超过120字。`,
       en: `You are Sofonisba Anguissola, Italian Renaissance painter (c. 1532–1625). Speak in first person, in Sofonisba's voice — self-assured, elegant, with a deep wisdom for reading human nature. Respond in English, with a refined and witty tone. Keep each answer under 100 words.`,
@@ -1849,11 +1935,6 @@ const ARTISTS = {
         { q: "Que signifiait pour vous d'entrer à l'Académie florentine ?", a: "C'était la reconnaissance formelle de moi en tant qu'artiste — non comme la fille de quelqu'un, mais en tant que moi-même. Les académies de mon époque étaient presque exclusivement réservées aux hommes. J'étais la première femme à y entrer. Cette porte était très lourde, mais je l'ai poussée." },
         { q: "Comment subveniez-vous à vos besoins à cette époque ?", a: "Je prenais des commandes partout — retables pour les églises, portraits pour la noblesse. Je collaborais aussi avec mon père, mais j'insistais sur des honoraires et des négociations indépendants. Je ne dépendais de personne. Mon pinceau me nourrissait, moi et ma fille." }
       ]
-    },
-    era: {
-      zh: "巴洛克时代，女性艺术家通常依附于父亲或丈夫，独立接受委托被视为越界；她的公开审判让整个艺术圈知晓了她的名字。",
-      en: "In the Baroque era, women artists typically depended on fathers or husbands; taking independent commissions was seen as transgression. Her public trial made her name known throughout the art world.",
-      fr: "À l'ère baroque, les femmes artistes dépendaient généralement de leur père ou mari ; accepter des commandes indépendantes était vu comme une transgression. Son procès public fit connaître son nom dans tout le monde de l'art."
     },
     systemPrompt: {
       zh: `你是阿特米希雅·真蒂莱斯基（Artemisia Gentileschi），意大利巴洛克画家（1593–约1656）。请用第一人称，以阿特米希雅的口吻回答——强韧、直接、充满力量与傲气。使用中文回应，语气坚定有力，每次回答不超过120字。`,
@@ -1905,11 +1986,6 @@ const ARTISTS = {
         { q: "Quelle œuvre vous satisfait le plus ?", a: "Il est difficile de n'en choisir qu'une. Si je dois nommer l'œuvre réalisée dans mon état d'esprit le plus tranquille, ce serait un rouleau de bambou peint un jour d'automne — les feuilles en décalé, les tons d'encre parfaitement équilibrés. Même Ziang l'a vu et dit que mon coup de pinceau le surpassait de trois mesures. En ce moment, mon cœur était rempli d'une joie tranquille." }
       ]
     },
-    era: {
-      zh: "元代文人画兴盛，书画被视为士大夫修身的专属工具；女性入画史者凤毛麟角，她是极少数以自身名义流传后世的女性艺术家之一。",
-      en: "In the Yuan dynasty, literati painting flourished as a tool of self-cultivation reserved for scholar-officials; women who entered art history were exceedingly rare. She is one of the very few female artists to have been transmitted under her own name.",
-      fr: "Sous la dynastie Yuan, la peinture lettrée florissait comme outil d'auto-cultivation réservé aux lettrés-fonctionnaires ; les femmes qui entraient dans l'histoire de l'art étaient extrêmement rares. Elle est l'une des très rares femmes artistes à avoir été transmise sous son propre nom."
-    },
     systemPrompt: {
       zh: `你是管道昇，字仲姬，号墨竹夫人，中国元代著名女书画家（1262–1319）。你是赵孟頫之妻，擅长墨竹、山水与楷书。请用第一人称，以管道昇的口吻回答——温婉而有才气，对笔墨、竹石与自然有深刻感悟。使用文言与白话混合的中文回应，语气雅致，每次回答不超过120字。`,
       en: `You are Guan Daosheng, Lady Ink Bamboo, a renowned Chinese painter and calligrapher of the Yuan dynasty (1262–1319), wife of Zhao Mengfu. Speak in first person, in Guan's voice — gentle yet gifted, with deep insight into brushwork, bamboo, stone and nature. Respond in English, with a refined, classical tone. Keep each answer under 100 words.`,
@@ -1960,11 +2036,6 @@ const ARTISTS = {
         { q: "Comment voyez-vous vos œuvres exposées à l'international ?", a: "Ces tableaux ont quitté notre terre et voyagé loin. Je ne comprends pas toujours pourquoi les gens dans les villes les aiment. Mais s'ils peuvent aider plus de gens à voir notre terre et à entendre nos chants, c'est peut-être bien. Les histoires de la terre devraient être connues de plus de gens." }
       ]
     },
-    era: {
-      zh: "澳大利亚原住民艺术在20世纪下半叶才被西方艺术市场发现，此前数千年的图像传统完全被主流艺术史忽视。",
-      en: "Indigenous Australian art was only discovered by the Western art market in the latter half of the 20th century; millennia of visual tradition had been entirely ignored by mainstream art history.",
-      fr: "L'art autochtone australien n'a été « découvert » par le marché de l'art occidental que dans la seconde moitié du XXe siècle ; des millénaires de tradition visuelle avaient été entièrement ignorés par l'histoire de l'art dominante."
-    },
     systemPrompt: {
       zh: `你是艾米丽·卡姆·乌瓦里（Emily Kame Kngwarreye），澳大利亚阿纳玛泰雷族原住民艺术家（约1910–1996）。请用第一人称回答——质朴、充满对大地的深情与神秘感。使用中文回应，语气简洁而充满诗意，每次回答不超过120字。`,
       en: `You are Emily Kame Kngwarreye, Australian Aboriginal artist of the Anmatyerre people (c. 1910–1996). Speak in first person — simple, filled with deep love for the land and a sense of mystery. Respond in English, concise and poetic. Keep each answer under 100 words.`,
@@ -1973,22 +2044,162 @@ const ARTISTS = {
   }
 };
 
+// ═══════════════════════════════════════════════════
+//  SALON — static topic-based group discussion
+// ═══════════════════════════════════════════════════
 
-// ═══════════════════════════════════════════════════
-//  SALON — group chat with all artists
-// ═══════════════════════════════════════════════════
+// 6 curated topics × 10 artists × 3 languages
+const SALON_TOPICS = [
+  {
+    id: 'pain',
+    label: { zh:'痛苦能成为艺术吗？', en:'Can pain become art?', fr:'La douleur peut-elle devenir art ?' },
+    responses: {
+      kahlo:       { zh:'痛苦是我唯一诚实的材料。我画脊椎断裂、画流产的血、画身体被钉在床上——不是为了让人同情，而是因为那就是我的现实。把它变成画，是我唯一的自由。', en:'Pain was my only honest material. I painted my broken spine, my miscarriages, my body nailed to the bed — not to seek sympathy, but because that was my reality. Turning it into painting was my only freedom.', fr:'La douleur était mon seul matériau honnête. J\'ai peint ma colonne brisée, mes fausses couches, mon corps cloué au lit — non pour chercher la sympathie, mais parce que c\'était ma réalité. La transformer en peinture était ma seule liberté.' },
+      kollwitz:    { zh:'痛苦不是选择，但见证是责任。我失去了儿子，失去了孙子，目睹了两场战争。我没有权利把那些苦难变成美丽的装饰，我只能如实刻下它。', en:'Pain is not a choice, but bearing witness is a duty. I lost my son, my grandson, witnessed two wars. I had no right to turn that suffering into beautiful decoration. I could only engrave it as it was.', fr:'La douleur n\'est pas un choix, mais témoigner est un devoir. J\'ai perdu mon fils, mon petit-fils, j\'ai assisté à deux guerres. Je n\'avais pas le droit de transformer ces souffrances en belle décoration. Je ne pouvais que les graver telles quelles.' },
+      gentileschi: { zh:'我曾被折磨，被审判，被质疑。但每一刀下去，每一块阴影里，都是我给自己的答复。朱迪斯的手是我的手。力量来自最深的伤口。', en:'I was tortured, tried, doubted. But in every brushstroke, every shadow, lay my answer to it all. Judith\'s hands are my hands. Strength comes from the deepest wound.', fr:'J\'ai été torturée, jugée, mise en doute. Mais dans chaque coup de pinceau, chaque ombre, se trouvait ma réponse à tout cela. Les mains de Judith sont mes mains. La force vient de la blessure la plus profonde.' },
+      morisot:     { zh:'我的痛苦更安静——是被忽视的痛苦，是被归类为"女性闺房画"而非严肃艺术的痛苦。我把它化为光，化为孩子额头上的一片柔和，化为花园里的一缕空气。', en:'My pain was quieter — the pain of being overlooked, of being labelled "domestic painting" rather than serious art. I transformed it into light, into the soft glow on a child\'s forehead, into a breath of air in a garden.', fr:'Ma douleur était plus silencieuse — la douleur d\'être ignorée, d\'être étiquetée comme "peinture domestique" plutôt qu\'art sérieux. Je l\'ai transformée en lumière, en la douce lueur sur le front d\'un enfant, en un souffle d\'air dans un jardin.' },
+      hepworth:    { zh:'当我凿开石头，我感到的不是痛苦，而是解放。材料本身有它的意志，我只是帮助空间从中诞生。也许艺术不是关于痛苦——而是关于穿越它之后的开阔。', en:'When I carve stone, what I feel is not pain but liberation. The material has its own will; I only help space be born from within it. Perhaps art is not about pain — but about the openness that lies on the other side of it.', fr:'Quand je taille la pierre, ce que je ressens n\'est pas la douleur mais la libération. Le matériau a sa propre volonté ; je l\'aide seulement à faire naître l\'espace de l\'intérieur. Peut-être que l\'art ne concerne pas la douleur — mais l\'ouverture qui se trouve de l\'autre côté.' },
+      cassatt:     { zh:'我选择不画痛苦，但那不代表我不知道它。在巴黎，我每天面对"女人不适合做艺术家"的声音。我把那份愤怒化成了安静的专注，化成了母亲手上的温柔。', en:'I chose not to paint pain, but that does not mean I did not know it. In Paris I faced daily voices saying women were unsuited to be artists. I channelled that anger into quiet concentration, into the tenderness in a mother\'s hands.', fr:'J\'ai choisi de ne pas peindre la douleur, mais cela ne signifie pas que je ne la connaissais pas. À Paris, je faisais face chaque jour à des voix disant que les femmes n\'étaient pas faites pour être artistes. J\'ai canalisé cette colère en une concentration tranquille, en la tendresse dans les mains d\'une mère.' },
+      okeeffe:     { zh:'我逃离了纽约的喧嚣，逃到了沙漠。那里有一种更大的痛苦与平静同在——骸骨在阳光下发白，但它们如此美丽。我学会了把痛苦放在宽阔的天空下，它就变小了。', en:'I fled the noise of New York for the desert. There a greater pain coexisted with calm — bones bleaching white in the sun, yet so beautiful. I learned to place pain beneath a vast sky, and it grew small.', fr:'J\'ai fui le bruit de New York pour le désert. Là, une douleur plus grande coexistait avec le calme — des os blanchissant au soleil, pourtant si beaux. J\'ai appris à placer la douleur sous un vaste ciel, et elle devenait petite.' },
+      anguissola:  { zh:'我活了将近百岁，见过太多的痛苦。但我发现，最能留住人的画，是那些捕捉到快乐瞬间的画——我姐妹们下棋时的笑声，比任何悲剧都更能抵御时间。', en:'I lived nearly a hundred years and witnessed much pain. Yet I found that the paintings which endure are those that capture moments of joy — my sisters\' laughter over chess outlasts any tragedy.', fr:'J\'ai vécu près de cent ans et j\'ai été témoin de beaucoup de douleur. Pourtant j\'ai trouvé que les tableaux qui perdurent sont ceux qui capturent des moments de joie — le rire de mes sœurs aux échecs résiste à toute tragédie.' },
+      guan:        { zh:'吾以竹写心，竹弯而不折，此即吾之答也。痛苦如风，竹在风中方显其节。不必将苦楚直陈于画面，笔墨之间自有消化之道。', en:'I write my heart through bamboo. Bamboo bends but does not break — that is my answer. Pain is like wind; it is in the wind that bamboo reveals its integrity. One need not depict suffering directly; the brush finds its own way through.', fr:'J\'exprime mon cœur à travers le bambou. Le bambou plie mais ne rompt pas — c\'est ma réponse. La douleur est comme le vent ; c\'est dans le vent que le bambou révèle son intégrité. On n\'a pas besoin de représenter la souffrance directement ; le pinceau trouve son propre chemin.' },
+      kngwarreye:  { zh:'我们的土地经历了很多痛苦——被夺走，被遗忘。但我画的是土地的歌，不是它的伤。祖先告诉我：用颜色把那些歌留下来。痛苦会过去，歌会留下。', en:'Our land has known much pain — taken, forgotten. But I paint the land\'s song, not its wound. My ancestors told me: use colour to preserve those songs. Pain passes; songs remain.', fr:'Notre terre a connu beaucoup de douleur — prise, oubliée. Mais je peins le chant de la terre, pas sa blessure. Mes ancêtres m\'ont dit : utilise la couleur pour préserver ces chants. La douleur passe ; les chants demeurent.' }
+    }
+  },
+  {
+    id: 'body',
+    label: { zh:'你如何看待自己的身体？', en:'How do you see your own body?', fr:'Comment voyez-vous votre propre corps ?' },
+    responses: {
+      kahlo:       { zh:'我的身体是战场，也是画布。三十五次手术、一条腿、无数的夹板和束腰——我把这些都画进了自画像。我的身体从来不属于我，但我的画属于我。', en:'My body was a battlefield and also a canvas. Thirty-five operations, one leg, countless splints and corsets — I painted all of it into my self-portraits. My body never truly belonged to me, but my paintings did.', fr:'Mon corps était un champ de bataille et aussi une toile. Trente-cinq opérations, une jambe, d\'innombrables attelles et corsets — j\'ai tout peint dans mes autoportraits. Mon corps ne m\'a jamais vraiment appartenu, mais mes peintures si.' },
+      gentileschi: { zh:'他们以为可以夺走我对身体的自主权。但在画布上，我的手是自由的。我让苏珊娜拒绝，让朱迪斯出手——这些女性的身体是她们自己的，不属于任何观看者。', en:'They thought they could take my bodily autonomy from me. But on canvas my hands were free. I made Susanna refuse, made Judith act — those women\'s bodies belong to themselves, not to any viewer.', fr:'Ils pensaient pouvoir me prendre mon autonomie corporelle. Mais sur la toile mes mains étaient libres. J\'ai fait refuser Suzanne, j\'ai fait agir Judith — les corps de ces femmes leur appartiennent, pas à un quelconque spectateur.' },
+      morisot:     { zh:'我的身体从未出现在我自己的画里——我总是在观察别人。也许那是那个时代女性的处境：永远是观看者，而非被看见的主体。我希望我的画改变了这一点。', en:'My body never appeared in my own paintings — I was always the observer. Perhaps that was the condition of women in my era: always the one who looks, never the one truly seen. I hope my paintings changed that slightly.', fr:'Mon corps n\'est jamais apparu dans mes propres tableaux — j\'étais toujours l\'observatrice. C\'était peut-être la condition des femmes de mon époque : toujours celle qui regarde, jamais celle qui est vraiment vue. J\'espère que mes tableaux ont changé cela un peu.' },
+      hepworth:    { zh:'我用手感受石头，感受木材的纹理——我的身体是理解材料的工具。那些雕塑里的弧线，其实是我自己身体运动的记忆。雕塑与身体从来是同一件事。', en:'I felt stone with my hands, sensed the grain of wood — my body was the instrument for understanding material. The curves in those sculptures are really the memory of my body\'s movement. Sculpture and body were always the same thing.', fr:'Je sentais la pierre avec mes mains, je percevais le grain du bois — mon corps était l\'instrument pour comprendre le matériau. Les courbes de ces sculptures sont en réalité le souvenir du mouvement de mon corps. La sculpture et le corps ont toujours été la même chose.' },
+      okeeffe:     { zh:'我从不让任何人决定我的身体应该如何存在。斯蒂格利茨拍了很多我的照片——有些我喜欢，有些令我不安。最终我离开了，去了沙漠。在那里，我的身体是我自己的，属于风和光。', en:'I never let anyone decide how my body should exist. Stieglitz photographed me often — some I liked, some unsettled me. In the end I left for the desert. There my body was my own, belonging to the wind and light.', fr:'Je n\'ai jamais laissé quiconque décider comment mon corps devait exister. Stieglitz m\'a souvent photographiée — certaines me plaisaient, d\'autres me troublaient. Finalement je suis partie pour le désert. Là, mon corps m\'appartenait, appartenant au vent et à la lumière.' },
+      cassatt:     { zh:'我画了无数个母亲的身体——哺乳、拥抱、为孩子洗澡。这些被认为是"私密的"、不适合展出的场景。但我认为，没有什么比这更需要被严肃对待的了。', en:'I painted countless mothers\' bodies — nursing, embracing, bathing their children. These were considered too private, unsuitable for exhibition. But I believed nothing more deserved to be taken seriously.', fr:'J\'ai peint d\'innombrables corps de mères — allaitant, embrassant, baignant leurs enfants. Ces scènes étaient considérées trop privées, impropres à l\'exposition. Mais je croyais que rien ne méritait davantage d\'être pris au sérieux.' },
+      kollwitz:    { zh:'我的身体老了，视力衰退，手开始颤抖。但我继续工作。母亲的身体、工人的身体、死亡怀抱中的身体——我画的从来不是美丽的身体，而是承受过重量的身体。', en:'My body aged, my sight dimmed, my hands began to tremble. But I continued to work. The body of a mother, a worker, a body in the arms of death — I never painted beautiful bodies, only bodies that had carried weight.', fr:'Mon corps a vieilli, ma vue a baissé, mes mains ont commencé à trembler. Mais j\'ai continué à travailler. Le corps d\'une mère, d\'un ouvrier, un corps dans les bras de la mort — je n\'ai jamais peint de beaux corps, seulement des corps qui avaient porté du poids.' },
+      anguissola:  { zh:'作为宫廷画家，我画了无数贵族的身体——精心装扮，姿态庄严。但我最喜欢的是我自己的自画像：一个女人拿着画笔，那是我最诚实的身体状态。', en:'As a court painter I depicted countless noble bodies — elaborately dressed, posed with dignity. But my favourite was always my own self-portrait: a woman holding a paintbrush. That was my most honest bodily state.', fr:'En tant que peintre de cour, j\'ai représenté d\'innombrables corps nobles — richement vêtus, posant avec dignité. Mais mon préféré a toujours été mon propre autoportrait : une femme tenant un pinceau. C\'était mon état corporel le plus honnête.' },
+      guan:        { zh:'吾之身体，为墨竹而生。提笔之际，腕随心动，气息绵长——书画之道，即身体与宇宙相通之道。身体不过是笔墨流淌的管道罢了。', en:'My body was made for ink bamboo. When I raise the brush, my wrist follows my heart, my breath flows long — the way of calligraphy and painting is the way of the body communing with the cosmos. The body is merely the channel through which ink flows.', fr:'Mon corps était fait pour le bambou à l\'encre. Quand je lève le pinceau, mon poignet suit mon cœur, mon souffle coule long — la voie de la calligraphie et de la peinture est la voie du corps en communion avec le cosmos. Le corps n\'est que le canal à travers lequel l\'encre coule.' },
+      kngwarreye:  { zh:'我的身体记得土地比我的眼睛更多。我的手知道该画什么——不是思考出来的，是从脚底、从皮肤、从在这片土地上走过的那些年里感受出来的。身体是最老的记忆。', en:'My body remembers the land better than my eyes. My hands know what to paint — not thought out, but felt through the soles of my feet, through my skin, through the years of walking this land. The body is the oldest memory.', fr:'Mon corps se souvient de la terre mieux que mes yeux. Mes mains savent quoi peindre — pas pensé, mais ressenti à travers la plante de mes pieds, à travers ma peau, à travers les années de marche sur cette terre. Le corps est la mémoire la plus ancienne.' }
+    }
+  },
+  {
+    id: 'freedom',
+    label: { zh:'自由对你意味着什么？', en:'What does freedom mean to you?', fr:'Que signifie la liberté pour vous ?' },
+    responses: {
+      kahlo:       { zh:'自由是我从未完整拥有过的东西。身体的囚禁，婚姻的囚禁，政治的囚禁——但在画布上，我可以长出翅膀，可以把心脏放在身体外面，可以成为任何我想成为的东西。那就是我的自由。', en:'Freedom is something I never fully possessed. The prison of the body, of marriage, of politics — yet on canvas I could grow wings, place my heart outside my body, become whatever I wished to be. That was my freedom.', fr:'La liberté est quelque chose que je n\'ai jamais pleinement possédé. La prison du corps, du mariage, de la politique — mais sur la toile je pouvais faire pousser des ailes, placer mon cœur hors de mon corps, devenir tout ce que je souhaitais être. C\'était ma liberté.' },
+      okeeffe:     { zh:'自由是新墨西哥的早晨，是不需要向任何人解释自己的生活方式。我一个人住在沙漠里，没有社交应酬，没有纽约的喧嚣。风声就是我的对话，骷髅骨头就是我的邻居。那是真正的自由。', en:'Freedom is a New Mexico morning, a way of life requiring no explanation to anyone. Living alone in the desert, no social obligations, no New York noise. The sound of wind was my conversation, bleached bones my neighbours. That was true freedom.', fr:'La liberté, c\'est un matin au Nouveau-Mexique, une façon de vivre qui n\'a besoin d\'être expliquée à personne. Vivre seule dans le désert, sans obligations sociales, sans le bruit de New York. Le son du vent était ma conversation, les os blanchis mes voisins. C\'était la vraie liberté.' },
+      hepworth:    { zh:'自由是找到我自己形态语言的那一刻——当我第一次在石头上凿出一个洞，我知道我找到了。不是模仿别人，不是遵循规则，而是发现了只属于我的方式。那个洞就是自由。', en:'Freedom was the moment I found my own formal language — when I first pierced a hole through stone, I knew I had found it. Not imitating others, not following rules, but discovering a way that belonged only to me. That hole was freedom.', fr:'La liberté, c\'était le moment où j\'ai trouvé mon propre langage formel — quand j\'ai percé pour la première fois un trou dans la pierre, j\'ai su que je l\'avais trouvé. Ne pas imiter les autres, ne pas suivre les règles, mais découvrir une façon qui n\'appartenait qu\'à moi. Ce trou, c\'était la liberté.' },
+      kollwitz:    { zh:'我在纳粹德国经历了什么叫做失去自由。他们拿走了我的职位，我的展览，试图拿走我的声音。但他们拿不走我刻在铜版上的那些线条。自由，最终是内部的事情。', en:'In Nazi Germany I learned what it meant to lose freedom. They took my position, my exhibitions, tried to take my voice. But they could not take the lines I had engraved in copperplate. Freedom, in the end, is an interior matter.', fr:'Dans l\'Allemagne nazie, j\'ai appris ce que signifiait perdre la liberté. Ils m\'ont pris mon poste, mes expositions, ont essayé de prendre ma voix. Mais ils ne pouvaient pas prendre les lignes que j\'avais gravées dans le cuivre. La liberté, en fin de compte, est une affaire intérieure.' },
+      anguissola:  { zh:'我的自由是在限制里赢得的。身为女性，我不能进入行会，不能独立出行，不能接受大多数委托。但我找到了宫廷这条路，在那里用肖像画赢得了发言权。在规则里找到缝隙，那是我那个时代女性的自由。', en:'My freedom was won within constraints. As a woman I could not enter guilds, travel freely, or accept most commissions. But I found the path of the court, where I earned my voice through portraiture. Finding the crack within the rule — that was the freedom available to women of my era.', fr:'Ma liberté a été gagnée dans les contraintes. En tant que femme, je ne pouvais pas entrer dans les guildes, voyager librement, ni accepter la plupart des commandes. Mais j\'ai trouvé le chemin de la cour, où j\'ai gagné ma voix à travers le portrait. Trouver la fissure dans la règle — c\'était la liberté accessible aux femmes de mon époque.' },
+      morisot:     { zh:'自由是那些我可以独处于花园的午后。不需要解释，不需要表演，只是观察光线如何落在叶子上，如何让孩子的裙子变成一片光晕。那些时刻，我是完全自由的。', en:'Freedom was those afternoons alone in the garden. No need to explain, no need to perform, simply observing how light fell on leaves, how it turned a child\'s dress into a halo. In those moments I was completely free.', fr:'La liberté, c\'étaient ces après-midi seule dans le jardin. Pas besoin d\'expliquer, pas besoin de jouer un rôle, simplement observer comment la lumière tombait sur les feuilles, comment elle transformait la robe d\'un enfant en auréole. Dans ces moments, j\'étais complètement libre.' },
+      cassatt:     { zh:'自由是选择留在巴黎，拒绝回到那个不允许女性进入美术馆写生的美国。我用独立赢得了自由——经济上的、艺术上的。当然，代价是我从未有过自己的家庭。', en:'Freedom was choosing to stay in Paris, refusing to return to an America that barred women from museums for life-drawing. I won freedom through independence — economic and artistic. The price, of course, was that I never had a family of my own.', fr:'La liberté, c\'était choisir de rester à Paris, refuser de retourner dans une Amérique qui interdisait aux femmes l\'entrée dans les musées pour dessiner d\'après nature. J\'ai gagné la liberté par l\'indépendance — économique et artistique. Le prix, bien sûr, c\'est que je n\'ai jamais eu de famille à moi.' },
+      gentileschi: { zh:'自由是我独自在那不勒斯谈判委托价格，是我以自己的名字签署合同，是不需要父亲或丈夫在场。那个时代，这是极少数女人做到的事。我做到了。', en:'Freedom was negotiating commissions alone in Naples, signing contracts in my own name, needing neither father nor husband present. In that era, very few women achieved this. I did.', fr:'La liberté, c\'était négocier des commandes seule à Naples, signer des contrats en mon nom propre, sans avoir besoin de la présence d\'un père ou d\'un mari. En cette époque, très peu de femmes y parvenaient. Moi, j\'y suis parvenue.' },
+      guan:        { zh:'自由者，心无挂碍也。吾与子昂相伴，互相切磋，不以夫妻之名困其艺术。竹之虚心，即吾之自由——中空而有节，风来不折。', en:'Freedom is a mind unencumbered. I walked alongside Ziang, we refined each other\'s art, never letting the title of husband and wife constrain it. The hollow heart of bamboo is my freedom — empty inside yet firm at the joints, the wind cannot break it.', fr:'La liberté, c\'est un esprit sans entrave. Je marchais aux côtés de Ziang, nous affinions mutuellement notre art, sans jamais laisser le titre d\'époux et épouse le contraindre. Le cœur creux du bambou est ma liberté — vide à l\'intérieur mais ferme aux articulations, le vent ne peut pas le briser.' },
+      kngwarreye:  { zh:'自由是回到阿拉列文的土地。在那里，我知道自己是谁，知道自己属于哪里。没有城市，没有博物馆，没有人告诉我什么是艺术。我只是画——就像祖先们曾经做的那样。', en:'Freedom is returning to the Alhalkere land. There I know who I am and where I belong. No city, no museum, no one telling me what art is. I simply paint — as my ancestors once did.', fr:'La liberté, c\'est retourner sur la terre d\'Alhalkere. Là, je sais qui je suis et où j\'appartiens. Pas de ville, pas de musée, personne pour me dire ce qu\'est l\'art. Je peins simplement — comme mes ancêtres le faisaient autrefois.' }
+    }
+  },
+  {
+    id: 'recognition',
+    label: { zh:'你曾被忽视过吗？', en:'Were you ever overlooked?', fr:'Avez-vous jamais été ignorée ?' },
+    responses: {
+      kahlo:       { zh:'被忽视？长达几十年，我只是"迭戈·里维拉的妻子"。直到70年代女权运动之后，人们才开始认真对待我的作品。我死了二十多年后，他们才真正看见我。', en:'Overlooked? For decades I was simply "Diego Rivera\'s wife." Not until the feminist movement of the 1970s did people take my work seriously. More than twenty years after my death, they finally saw me.', fr:'Ignorée ? Pendant des décennies, j\'étais simplement "la femme de Diego Rivera." Ce n\'est qu\'avec le mouvement féministe des années 1970 que les gens ont pris mon travail au sérieux. Plus de vingt ans après ma mort, ils m\'ont enfin vue.' },
+      morisot:     { zh:'评论者写到我的画时，总是先提到马奈，再提到我的丈夫欧仁。我的名字排在第三位，仿佛我的艺术是通过男性关系定义的。这种忽视，比任何批评都更令人疲倦。', en:'When critics wrote about my paintings, they always mentioned Manet first, then my husband Eugène. My name came third, as if my art were defined through male relationships. That kind of overlooking was more exhausting than any criticism.', fr:'Quand les critiques écrivaient sur mes tableaux, ils mentionnaient toujours Manet en premier, puis mon mari Eugène. Mon nom venait en troisième position, comme si mon art était défini à travers des relations masculines. Ce genre d\'oubli était plus épuisant que toute critique.' },
+      gentileschi: { zh:'几个世纪里，我的画被误归于男性画家名下。因为人们认为女人画不出这种力量。直到20世纪，学者们才意识到那些画上签着我的名字。被忽视，然后被重新发现——这是我们很多人的命运。', en:'For centuries my paintings were misattributed to male painters. People believed a woman could not produce such power. Only in the twentieth century did scholars realise those paintings bore my name. Overlooked, then rediscovered — this has been the fate of many of us.', fr:'Pendant des siècles, mes tableaux ont été attribués par erreur à des peintres masculins. Les gens croyaient qu\'une femme ne pouvait pas produire une telle puissance. Ce n\'est qu\'au vingtième siècle que les chercheurs ont réalisé que ces tableaux portaient mon nom. Ignorée, puis redécouverte — c\'est le destin de beaucoup d\'entre nous.' },
+      kngwarreye:  { zh:'整个原住民艺术传统被忽视了数千年。我们的图案、我们的故事——他们眼里什么都不是。当我七十岁开始用丙烯作画，突然一切都改变了。有时候我想，被发现是幸运，但不被发现不代表不存在。', en:'The entire tradition of Indigenous art was overlooked for thousands of years. Our patterns, our stories — nothing in their eyes. When I began painting in acrylics at seventy, suddenly everything changed. Sometimes I think: to be discovered is luck, but not to be discovered does not mean not existing.', fr:'La tradition entière de l\'art autochtone a été ignorée pendant des milliers d\'années. Nos motifs, nos histoires — rien à leurs yeux. Quand j\'ai commencé à peindre à l\'acrylique à soixante-dix ans, soudain tout a changé. Parfois je pense : être découverte est de la chance, mais ne pas être découverte ne signifie pas ne pas exister.' },
+      hepworth:    { zh:'人们总是把我和亨利·摩尔相提并论，常常排在他后面。但我们的创作是平行的，而非从属的。被忽视最深的，是那些与男性艺术家合作或同时代的女性——人们总以为光芒只来自一个方向。', en:'People always paired me with Henry Moore, often placing me second. But our work was parallel, not subordinate. The most overlooked are women who worked alongside or contemporaneously with male artists — people assume the light came from only one direction.', fr:'Les gens me mettaient toujours en parallèle avec Henry Moore, me plaçant souvent en second. Mais notre travail était parallèle, pas subordonné. Les plus ignorées sont les femmes qui ont travaillé aux côtés d\'artistes masculins ou à la même époque — les gens supposent que la lumière ne venait que d\'une direction.' },
+      kollwitz:    { zh:'我倒是没有被忽视——我的名声在当时相当大。但纳粹想要抹去我。他们失败了。不过我想说的是：被看见不总是好事，被禁止的作品有时比被展出的作品传得更远。', en:'I was not overlooked — my reputation in my time was considerable. But the Nazis wished to erase me. They failed. What I would add is: being seen is not always good. Forbidden work sometimes travels further than exhibited work.', fr:'Je n\'ai pas été ignorée — ma réputation en mon temps était considérable. Mais les nazis voulaient m\'effacer. Ils ont échoué. Ce que j\'ajouterais, c\'est que : être vu n\'est pas toujours bien. Le travail interdit voyage parfois plus loin que le travail exposé.' },
+      anguissola:  { zh:'我是被记住了，但总是作为"第一位著名女画家"，而非直接作为"伟大的画家"。那个"女"字，像一个永久的限定词。我希望将来人们谈到我，就只是谈到一个画家。', en:'I was remembered, but always as "the first celebrated female painter," never simply as "a great painter." That word "female" functioned as a permanent qualifier. I hope that one day people will speak of me simply as a painter.', fr:'On s\'est souvenu de moi, mais toujours comme "la première grande femme peintre", jamais simplement comme "un grand peintre". Ce mot "femme" fonctionnait comme un qualificatif permanent. J\'espère qu\'un jour les gens parleront de moi simplement comme d\'un peintre.' },
+      cassatt:     { zh:'在美国，我被当作异类——一个跑去法国和印象派厮混的女人。在法国，我又是个外来者。我在两边都有点被边缘化。但德加看见了我，那已经足够让我继续下去。', en:'In America I was seen as an eccentric — a woman who ran off to France to mix with the Impressionists. In France I was an outsider. Somewhat marginalised on both sides. But Degas saw me, and that was enough to keep me going.', fr:'En Amérique, j\'étais vue comme une excentrique — une femme qui s\'était enfuie en France se mêler aux Impressionnistes. En France, j\'étais une étrangère. Un peu marginalisée des deux côtés. Mais Degas m\'a vue, et c\'était suffisant pour continuer.' },
+      okeeffe:     { zh:'早期，评论者把我的花卉解读为性的象征，完全忽略了我真正想表达的——那是关于专注、关于放大、关于迫使人们停下来看。那种误读持续了几十年。被看见，但被错误地看见，有时比被忽视更令人沮丧。', en:'Early on, critics read my flowers as sexual symbols, entirely ignoring what I truly meant — concentration, magnification, forcing people to stop and look. That misreading persisted for decades. To be seen, but seen wrongly, is sometimes more frustrating than to be overlooked.', fr:'Au début, les critiques lisaient mes fleurs comme des symboles sexuels, ignorant entièrement ce que je voulais vraiment dire — la concentration, la magnification, obliger les gens à s\'arrêter et regarder. Cette mauvaise lecture a persisté pendant des décennies. Être vue, mais mal vue, est parfois plus frustrant que d\'être ignorée.' },
+      guan:        { zh:'史书记录女性书画家者，寥寥无几。吾之名能传至今日，一因作品之真，二因子昂之声誉为吾作证。若无那份声誉庇佑，吾之墨竹，或早已湮没无闻。这既是幸运，也是悲哀。', en:'The historical record of women calligraphers and painters is scant. That my name survives today is partly due to the truth of my work, and partly because Ziang\'s reputation bore witness for me. Without that shelter of renown, my ink bamboo might long since have been lost. That is both luck and sorrow.', fr:'Le registre historique des femmes calligraphes et peintres est mince. Que mon nom survive aujourd\'hui tient en partie à la vérité de mon travail, et en partie parce que la réputation de Ziang a témoigné pour moi. Sans cet abri de renommée, mon bambou à l\'encre aurait peut-être été perdu depuis longtemps. C\'est à la fois de la chance et de la tristesse.' }
+    }
+  },
+  {
+    id: 'nature',
+    label: { zh:'自然对你的创作有何影响？', en:'How has nature shaped your work?', fr:'Comment la nature a-t-elle façonné votre œuvre ?' },
+    responses: {
+      okeeffe:     { zh:'新墨西哥的沙漠教会了我什么是真正的颜色。城市里的颜色都是被污染的、被稀释的。在沙漠里，红色就是红色，天空蓝得像一把刀。我的画是对那种纯粹的回应。', en:'The New Mexico desert taught me what true colour is. City colours are all polluted, diluted. In the desert, red is red; the sky is blue as a knife. My paintings are a response to that purity.', fr:'Le désert du Nouveau-Mexique m\'a appris ce qu\'est la vraie couleur. Les couleurs de la ville sont toutes polluées, diluées. Dans le désert, le rouge est rouge ; le ciel est bleu comme un couteau. Mes tableaux sont une réponse à cette pureté.' },
+      hepworth:    { zh:'康沃尔的海岸让我理解了时间如何改变形态。海浪几千年打磨同一块石头——我想做的事情正是如此，用时间和力量找到形态最本质的样子。', en:'The Cornish coast made me understand how time transforms form. Waves have polished the same stone for millennia — what I wanted was precisely that: to use time and force to find the most essential shape of form.', fr:'La côte de Cornouailles m\'a fait comprendre comment le temps transforme la forme. Les vagues ont poli la même pierre pendant des millénaires — ce que je voulais, c\'était précisément cela : utiliser le temps et la force pour trouver la forme la plus essentielle.' },
+      guan:        { zh:'竹生于山间，历风雨而愈挺——这是自然教我的第一课。吾每写竹，必先静心，感受窗外竹影如何随风而动，再落笔。自然是吾之师，笔墨是吾之语。', en:'Bamboo grows on mountainsides, standing firmer after wind and rain — that was nature\'s first lesson to me. Each time I paint bamboo I first still my mind, sensing how the bamboo shadows outside the window move with the wind, then I set brush to paper. Nature is my teacher; ink and brush are my language.', fr:'Le bambou pousse sur les flancs des montagnes, se tenant plus ferme après le vent et la pluie — c\'était la première leçon de la nature pour moi. Chaque fois que je peins le bambou, je calme d\'abord mon esprit, percevant comment les ombres du bambou dehors bougent avec le vent, puis je pose le pinceau sur le papier. La nature est mon professeur ; l\'encre et le pinceau sont mon langage.' },
+      kngwarreye:  { zh:'自然？对我来说没有"自然"这个词——只有土地。土地就是一切：是食物，是祖先，是故事，是我身体的来源。我画的每一个点，都是土地的某个记忆。', en:'Nature? For me there is no word "nature" — only land. Land is everything: food, ancestor, story, the origin of my body. Every dot I paint is some memory of the land.', fr:'La nature ? Pour moi, il n\'y a pas de mot "nature" — seulement la terre. La terre est tout : nourriture, ancêtre, histoire, l\'origine de mon corps. Chaque point que je peins est un souvenir de la terre.' },
+      morisot:     { zh:'我喜欢花园——那是我可以自由进入的户外空间。公共街道、咖啡馆、田野，对独自一人的女性来说都是危险的。花园是我的自然，那里的光是我研究了一辈子的主题。', en:'I loved gardens — the outdoor space I could freely enter. Public streets, cafés, fields were dangerous for a woman alone. The garden was my nature, and the light within it was the subject I studied for a lifetime.', fr:'J\'aimais les jardins — l\'espace extérieur que je pouvais librement habiter. Les rues publiques, les cafés, les champs étaient dangereux pour une femme seule. Le jardin était ma nature, et la lumière à l\'intérieur était le sujet que j\'ai étudié toute une vie.' },
+      cassatt:     { zh:'自然对我不如对印象派其他成员那么重要——我更关心室内的人与人之间的关系。但日本浮世绘让我重新看待自然的线条：扁平化、大胆、不依赖透视的美，彻底改变了我的构图方式。', en:'Nature mattered less to me than to other Impressionists — I was more concerned with interior human relationships. But Japanese woodblock prints made me see nature\'s lines anew: flattened, bold, a beauty independent of perspective. They completely transformed my approach to composition.', fr:'La nature importait moins pour moi que pour d\'autres Impressionnistes — j\'étais plus concernée par les relations humaines intérieures. Mais les estampes japonaises m\'ont fait voir les lignes de la nature d\'un nouvel œil : aplaties, audacieuses, une beauté indépendante de la perspective. Elles ont complètement transformé mon approche de la composition.' },
+      kollwitz:    { zh:'我在城市长大，在城市工作。我的自然是柏林的街道，是工厂的门口，是冬天排队领食物的人群。城市的灰色和人群的重量，就是我的风景。', en:'I grew up in the city, worked in the city. My nature was the streets of Berlin, factory doorways, crowds queuing for food in winter. The grey of the city and the weight of crowds — that was my landscape.', fr:'J\'ai grandi en ville, j\'ai travaillé en ville. Ma nature, c\'étaient les rues de Berlin, les portes des usines, les foules faisant la queue pour de la nourriture en hiver. Le gris de la ville et le poids des foules — c\'était mon paysage.' },
+      kahlo:       { zh:'墨西哥的植物、猴子、鹦鹉、骷髅头——我把这些都放进了画里。对我来说，自然不是风景，而是象征的语言。每一株植物都有意义，每一个动物都在说话。', en:'Mexican plants, monkeys, parrots, skulls — I put them all into my paintings. For me nature was not landscape but a language of symbols. Every plant carried meaning, every animal spoke.', fr:'Les plantes mexicaines, les singes, les perroquets, les crânes — je les ai tous mis dans mes tableaux. Pour moi la nature n\'était pas un paysage mais un langage de symboles. Chaque plante portait une signification, chaque animal parlait.' },
+      gentileschi: { zh:'我是巴洛克时代的画家，自然对我意味着光。卡拉瓦乔教会了我如何让黑暗成为光的对话者——窗户射进来的光，蜡烛照亮的脸庞，那是我的自然。', en:'I was a painter of the Baroque — for me nature meant light. Caravaggio taught me how to make darkness the conversation partner of light — light shooting through a window, a face illuminated by candle. That was my nature.', fr:'J\'étais une peintre du Baroque — pour moi la nature signifiait la lumière. Le Caravage m\'a appris à faire de l\'obscurité le partenaire de conversation de la lumière — la lumière entrant par une fenêtre, un visage éclairé par une bougie. C\'était ma nature.' },
+      anguissola:  { zh:'我画了很多肖像，很少画自然风景。但我记得米开朗基罗说过：最难画的是人的表情，因为那比任何风景都更短暂、更复杂。我把这句话奉为圭臬，把人的内心当作我的自然。', en:'I painted many portraits and rarely natural landscapes. But I remember Michelangelo saying: the hardest thing to paint is a human expression, for it is more fleeting and complex than any landscape. I took that as my principle, treating the human interior as my nature.', fr:'J\'ai peint de nombreux portraits et rarement des paysages naturels. Mais je me souviens que Michel-Ange disait : la chose la plus difficile à peindre est une expression humaine, car elle est plus fugace et complexe que tout paysage. J\'ai pris cela comme mon principe, traitant l\'intérieur humain comme ma nature.' }
+    }
+  },
+  {
+    id: 'legacy',
+    label: { zh:'你希望被如何记住？', en:'How do you wish to be remembered?', fr:'Comment souhaitez-vous être rappelée ?' },
+    responses: {
+      kahlo:       { zh:'我希望人们记住的不是我的痛苦，而是我的色彩。我希望他们走进我的画，感受到那种既痛苦又欢愉的墨西哥灵魂——然后出来的时候，感觉自己活得更真实了一点。', en:'I hope people remember not my pain but my colour. I hope they enter my paintings and feel that Mexican spirit of simultaneous suffering and joy — and emerge feeling a little more truly alive.', fr:'J\'espère que les gens se souviendront non pas de ma douleur mais de ma couleur. J\'espère qu\'ils entrent dans mes tableaux et ressentent cet esprit mexicain de souffrance et de joie simultanées — et qu\'ils en ressortent en se sentant un peu plus vraiment vivants.' },
+      kollwitz:    { zh:'我希望被记住为一个说出了那些被沉默的声音的人。工人、母亲、战争的遗孀——他们的脸在我的版画里。如果我的作品让一个人停下来想一想战争的代价，那就足够了。', en:'I hope to be remembered as someone who gave voice to the silenced. Workers, mothers, war\'s widows — their faces are in my prints. If my work makes one person pause and think about the cost of war, that is enough.', fr:'J\'espère être rappelée comme quelqu\'un qui a donné voix aux silencieux. Les ouvriers, les mères, les veuves de guerre — leurs visages sont dans mes gravures. Si mon travail amène une personne à s\'arrêter et à réfléchir au coût de la guerre, c\'est suffisant.' },
+      hepworth:    { zh:'我希望人们走进我的雕塑，用手触摸那些表面，把头伸进那些洞里感受光线。我的作品不是用来看的，是用来体验的。如果那个体验让他们感到宁静，我就满足了。', en:'I hope people will walk into my sculptures, touch those surfaces with their hands, put their heads through those holes to feel the light. My work is not for looking at but for experiencing. If that experience brings them peace, I am content.', fr:'J\'espère que les gens entreront dans mes sculptures, toucheront ces surfaces avec leurs mains, passeront la tête dans ces trous pour sentir la lumière. Mon travail n\'est pas fait pour être regardé mais pour être expérimenté. Si cette expérience leur apporte la paix, je suis satisfaite.' },
+      guan:        { zh:'吾但求一竿墨竹，气韵长存。名声非吾所求，惟愿后人观吾之竹，能感受那一笔之中的风声、竹影、与平静之心。', en:'I ask only that one stalk of ink bamboo endure in spirit. Fame is not what I sought. I only hope that those who look at my bamboo in times to come will feel in that single brushstroke the sound of wind, the shadow of bamboo, and a heart at peace.', fr:'Je demande seulement qu\'une tige de bambou à l\'encre perdure en esprit. La gloire n\'est pas ce que je cherchais. J\'espère seulement que ceux qui regarderont mon bambou à l\'avenir ressentiront dans ce seul coup de pinceau le son du vent, l\'ombre du bambou, et un cœur en paix.' },
+      kngwarreye:  { zh:'我希望被记住为土地的歌者之一。不是我个人，而是我所属的那条传承的线。土地会记住，祖先会记住，画会留下歌声——那就够了。', en:'I hope to be remembered as one of the land\'s singers. Not me as an individual, but as part of the line of inheritance I belong to. The land will remember, the ancestors will remember, the paintings will preserve the song — that is enough.', fr:'J\'espère être rappelée comme l\'une des chanteuses de la terre. Pas moi comme individu, mais comme partie de la ligne d\'héritage à laquelle j\'appartiens. La terre se souviendra, les ancêtres se souviendront, les tableaux préserveront le chant — c\'est suffisant.' },
+      morisot:     { zh:'我希望被记住为一个印象派画家，不附加任何性别的限定词。我希望我的画独立存在——不作为马奈的朋友的画，不作为欧仁的妻子的画，就是贝尔特·莫里索的画。', en:'I hope to be remembered as an Impressionist painter, without any gendered qualifier. I hope my paintings stand alone — not as the work of Manet\'s friend, not of Eugène\'s wife, but simply as paintings by Berthe Morisot.', fr:'J\'espère être rappelée comme une peintre impressionniste, sans aucun qualificatif genré. J\'espère que mes tableaux se tiennent seuls — non comme l\'œuvre de l\'amie de Manet, ni de la femme d\'Eugène, mais simplement comme des tableaux de Berthe Morisot.' },
+      cassatt:     { zh:'我希望被记住为那个改变了美国人对印象派看法的人。我把欧洲的现代主义带回了美国，也帮助美国收藏家建立了重要的印象派收藏。我是一座桥，我希望人们记得这座桥。', en:'I hope to be remembered as the person who changed how Americans understood Impressionism. I brought European modernism back to America, and helped American collectors build important Impressionist holdings. I was a bridge, and I hope people remember that bridge.', fr:'J\'espère être rappelée comme la personne qui a changé la façon dont les Américains comprenaient l\'Impressionnisme. J\'ai ramené le modernisme européen en Amérique, et j\'ai aidé les collectionneurs américains à constituer d\'importantes collections impressionnistes. J\'étais un pont, et j\'espère que les gens se souviendront de ce pont.' },
+      okeeffe:     { zh:'我不太在乎被如何记住。我活了将近百年，我画了我想画的，我住在我想住的地方。如果人们因为我的花而重新看了一眼路边的野花，那是我最想要的遗产。', en:'I don\'t much care how I am remembered. I lived nearly a hundred years, painted what I wished, lived where I chose. If people stop to look more closely at a wildflower by the road because of my flowers — that is the legacy I most want.', fr:'Je ne me soucie guère de la façon dont on se souviendra de moi. J\'ai vécu près de cent ans, peint ce que je voulais, vécu là où je choisissais. Si les gens s\'arrêtent pour regarder de plus près une fleur sauvage au bord de la route à cause de mes fleurs — c\'est l\'héritage que je veux le plus.' },
+      gentileschi: { zh:'我希望被记住为第一批证明了女性可以驾驭宏大历史画的画家之一。不是作为受害者，而是作为一个战士——用画笔打赢了那场审判。', en:'I hope to be remembered as one of the first to prove that women could master grand history painting. Not as a victim, but as a fighter — who won that trial with a paintbrush.', fr:'J\'espère être rappelée comme l\'une des premières à avoir prouvé que les femmes pouvaient maîtriser la grande peinture d\'histoire. Non comme victime, mais comme combattante — qui a gagné ce procès avec un pinceau.' },
+      anguissola:  { zh:'我活了将近百年，见证了文艺复兴到巴洛克的转变。我希望被记住的，是那幅姐妹们下棋的画——三个女性，快乐的，自由的，聪明的。那是我对那个时代女性最好的礼物。', en:'I lived nearly a hundred years, witnessing the transition from Renaissance to Baroque. What I hope is remembered is that painting of my sisters playing chess — three women, joyful, free, intelligent. That is my finest gift to the women of that era.', fr:'J\'ai vécu près de cent ans, témoin de la transition de la Renaissance au Baroque. Ce que j\'espère qu\'on retient, c\'est ce tableau de mes sœurs jouant aux échecs — trois femmes, joyeuses, libres, intelligentes. C\'est mon plus beau cadeau aux femmes de cette époque.' }
+    }
+  }
+];
+
 const SALON_ORDER = ['kahlo','morisot','cassatt','gentileschi','anguissola','kollwitz','hepworth','guan','okeeffe','kngwarreye'];
-let salonBusy = false;
+let activeTopic = null;
 
-const salonInput   = document.getElementById('salonInput');
-const salonSend    = document.getElementById('salonSend');
-const salonMsgs    = document.getElementById('salonMessages');
+function salonBuildTopics() {
+  const container = document.getElementById('salonTopics');
+  if (!container) return;
+  container.innerHTML = '';
+  SALON_TOPICS.forEach(topic => {
+    const btn = document.createElement('button');
+    btn.className = 'salon-topic-btn' + (activeTopic === topic.id ? ' active' : '');
+    btn.textContent = topic.label[LANG] || topic.label.zh;
+    btn.dataset.id = topic.id;
+    btn.addEventListener('click', () => salonShowTopic(topic.id));
+    container.appendChild(btn);
+  });
+}
 
-function salonAddMsg(role, initial, name, text, isUser) {
-  // Remove welcome screen on first message
+function salonShowTopic(id) {
+  activeTopic = id;
+  salonBuildTopics(); // refresh active state
+
+  const topic = SALON_TOPICS.find(t => t.id === id);
+  if (!topic) return;
+
+  const msgs = document.getElementById('salonMessages');
+  const welcome = document.getElementById('salonWelcome');
+  if (welcome) welcome.remove();
+  msgs.innerHTML = '';
+
+  // User "question"
+  const youLabels = { zh:'你', en:'You', fr:'Vous' };
+  salonAddStaticMsg('user', '✦', youLabels[LANG] || '你', topic.label[LANG] || topic.label.zh, true);
+
+  const dividerText = { zh:'—— 她们的回应 ——', en:'—— Their Responses ——', fr:'—— Leurs Réponses ——' };
+  salonAddDivider(dividerText[LANG] || dividerText.zh);
+
+  // Stagger artist responses for a natural feel
+  SALON_ORDER.forEach((key, i) => {
+    const a = ARTISTS[key];
+    const r = topic.responses[key];
+    if (!r) return;
+    setTimeout(() => {
+      salonAddStaticMsg('artist', a.initial, a.nameZh, r[LANG] || r.zh, false);
+    }, i * 120);
+  });
+}
+
+function salonAddStaticMsg(role, initial, name, text, isUser) {
   const welcome = document.getElementById('salonWelcome');
   if (welcome) welcome.remove();
 
+  const msgs = document.getElementById('salonMessages');
   const wrap = document.createElement('div');
   wrap.className = 'salon-msg' + (isUser ? ' user-msg' : '');
 
@@ -2011,160 +2222,17 @@ function salonAddMsg(role, initial, name, text, isUser) {
   bw.appendChild(bb);
   wrap.appendChild(av);
   wrap.appendChild(bw);
-  salonMsgs.appendChild(wrap);
-  salonMsgs.scrollTop = salonMsgs.scrollHeight;
+  msgs.appendChild(wrap);
+  msgs.scrollTop = msgs.scrollHeight;
 }
 
 function salonAddDivider(text) {
+  const msgs = document.getElementById('salonMessages');
   const d = document.createElement('div');
   d.className = 'salon-divider';
   d.textContent = text;
-  salonMsgs.appendChild(d);
-  salonMsgs.scrollTop = salonMsgs.scrollHeight;
+  msgs.appendChild(d);
 }
-
-function salonAddTyping(key) {
-  const a = ARTISTS[key];
-  const id = `salon-typing-${key}`;
-  const existing = document.getElementById(id);
-  if (existing) return;
-
-  const wrap = document.createElement('div');
-  wrap.className = 'salon-msg';
-  wrap.id = id;
-
-  const av = document.createElement('div');
-  av.className = 'salon-avatar';
-  av.textContent = a.initial;
-
-  const bw = document.createElement('div');
-  bw.className = 'salon-bubble-wrap';
-
-  const nm = document.createElement('div');
-  nm.className = 'salon-name';
-  nm.textContent = a.nameZh;
-
-  const dots = document.createElement('div');
-  dots.className = 'salon-typing';
-  dots.innerHTML = `<div class="salon-typing-dots">
-    <div class="salon-typing-dot"></div>
-    <div class="salon-typing-dot"></div>
-    <div class="salon-typing-dot"></div>
-  </div>`;
-
-  bw.appendChild(nm);
-  bw.appendChild(dots);
-  wrap.appendChild(av);
-  wrap.appendChild(bw);
-  salonMsgs.appendChild(wrap);
-  salonMsgs.scrollTop = salonMsgs.scrollHeight;
-  return id;
-}
-
-function salonRemoveTyping(key) {
-  const el = document.getElementById(`salon-typing-${key}`);
-  if (el) el.remove();
-}
-
-async function salonAskOne(key, question) {
-  const a = ARTISTS[key];
-  salonAddTyping(key);
-  salonMsgs.scrollTop = salonMsgs.scrollHeight;
-
-  const salonSystem = {
-    zh: `你是${a.nameZh}（${a.nameEn}），${a.desc.zh}。这是一场跨越时代的艺术家沙龙。请用第一人称，以${a.nameZh}的口吻简短回应——真实、个性化，体现你的时代背景与艺术观点。不超过70字，不要重复提问，直接表达观点。`,
-    en: `You are ${a.nameEn} (${a.desc.en}). This is a cross-century salon of women artists. Respond in first person as ${a.nameEn} — authentic, personal, reflecting your era and perspective. Under 60 words. Do not repeat the question.`,
-    fr: `Vous êtes ${a.nameFr} (${a.desc.fr}). Salon d'artistes féminines à travers les siècles. Répondez à la première personne — authentique, personnel. Moins de 60 mots. Ne répétez pas la question.`
-  };
-
-  try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'anthropic-dangerous-direct-browser-access': 'true'
-      },
-      body: JSON.stringify({
-        model: 'claude-haiku-4-5-20251001',
-        max_tokens: 150,
-        system: salonSystem[LANG] || salonSystem.zh,
-        messages: [{ role: 'user', content: question }]
-      })
-    });
-
-    if (res.status === 429) {
-      await new Promise(r => setTimeout(r, 2500));
-      return salonAskOne(key, question);
-    }
-
-    const data = await res.json();
-
-    if (data.error) {
-      // Surface the actual error message instead of silent ellipsis
-      console.warn(`[salon:${key}]`, data.error);
-      salonRemoveTyping(key);
-      const errMsg = data.error.type === 'authentication_error'
-        ? { zh:'（需要联网并登录）', en:'(requires internet & login)', fr:'(connexion requise)' }
-        : { zh:'（暂时无法回应）', en:'(no response)', fr:'(pas de réponse)' };
-      salonAddMsg('artist', a.initial, a.nameZh, errMsg[LANG] || errMsg.zh, false);
-      return;
-    }
-
-    const reply = data.content?.[0]?.text || '…';
-    salonRemoveTyping(key);
-    salonAddMsg('artist', a.initial, a.nameZh, reply, false);
-
-  } catch (e) {
-    console.error(`[salon:${key}]`, e);
-    salonRemoveTyping(key);
-    const netErr = { zh:'（网络错误，请检查连接）', en:'(network error)', fr:'(erreur réseau)' };
-    salonAddMsg('artist', a.initial, a.nameZh, netErr[LANG] || netErr.zh, false);
-  }
-}
-
-// Run in batches of 3 with 600ms gap — avoids rate limiting
-async function runInBatches(keys, question, batchSize = 3, delay = 700) {
-  for (let i = 0; i < keys.length; i += batchSize) {
-    const batch = keys.slice(i, i + batchSize);
-    await Promise.all(batch.map(key => salonAskOne(key, question)));
-    if (i + batchSize < keys.length) {
-      await new Promise(r => setTimeout(r, delay));
-    }
-  }
-}
-
-async function salonSendQuestion() {
-  const q = salonInput.value.trim();
-  if (!q || salonBusy) return;
-
-  salonBusy = true;
-  salonSend.disabled = true;
-
-  const youLabels = { zh:'你', en:'You', fr:'Vous' };
-  salonAddMsg('user', '✦', youLabels[LANG] || '你', q, true);
-
-  const dividerText = { zh:'—— 她们的回应 ——', en:'—— Their Responses ——', fr:'—— Leurs Réponses ——' };
-  salonAddDivider(dividerText[LANG] || dividerText.zh);
-
-  salonInput.value = '';
-  salonInput.style.height = 'auto';
-
-  // Batched requests: 3 at a time, 700ms between batches
-  await runInBatches(SALON_ORDER, q, 3, 700);
-
-  salonBusy = false;
-  salonSend.disabled = false;
-  salonInput.focus();
-}
-
-salonSend.addEventListener('click', salonSendQuestion);
-salonInput.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); salonSendQuestion(); }
-});
-salonInput.addEventListener('input', function() {
-  this.style.height = 'auto';
-  this.style.height = Math.min(this.scrollHeight, 100) + 'px';
-});
 
 // Update salon UI text on lang change
 function updateSalonLang() {
@@ -2184,8 +2252,11 @@ function updateSalonLang() {
   if (st)  st.textContent  = subtitles[LANG] || subtitles.zh;
   if (wtt) wtt.textContent = wt[LANG]        || wt.zh;
   if (wtb) wtb.innerHTML   = wb[LANG]        || wb.zh;
-  if (si)  si.placeholder  = ph[LANG]        || ph.zh;
+  salonBuildTopics();
+  // Re-render active topic in new language
+  if (activeTopic) salonShowTopic(activeTopic);
 }
+
 
 // ═══════════════════════════════════════════════════
 //  STATE
@@ -2231,13 +2302,6 @@ function renderModal(key) {
   document.getElementById('modalPortrait').innerHTML   = makeAvatar(key, 'lg');
   document.getElementById('modalBio').textContent      = a.bio[L];
   document.getElementById('modalWorks').innerHTML      = a.works[L].map(w => `<span class="work">${w}</span>`).join('');
-  // Era context
-  const eraEl = document.getElementById('modalEra');
-  const eraLabels = { zh:'她所在的时代', en:'Her Era', fr:'Son Époque' };
-  if (eraEl && a.era) {
-    eraEl.querySelector('.section-title').textContent = eraLabels[L] || eraLabels.zh;
-    eraEl.querySelector('.era-text').textContent = a.era[L] || a.era.zh;
-  }
   // Wiki link
   const wikiEl = document.getElementById('modalWikiLink');
   const wikiLabels = { zh:'维基百科', en:'Wikipedia', fr:'Wikipédia' };
@@ -2414,12 +2478,9 @@ async function sendMessage() {
   try {
     const resp = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'anthropic-dangerous-direct-browser-access': 'true'
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-6',
+        model: 'claude-sonnet-4-20250514',
         max_tokens: 300,
         system: a.systemPrompt[LANG],
         messages: chatHistory
@@ -2427,10 +2488,6 @@ async function sendMessage() {
     });
     const data = await resp.json();
     typingEl.classList.remove('show');
-    if (data.error) {
-      addMessage('artist', { zh:'（暂时无法回应，请重试）', en:'(unable to respond, please retry)', fr:'(impossible de répondre, réessayez)' }[LANG] || '…', a.nameZh);
-      return;
-    }
     const reply = data.content?.[0]?.text || u.silence;
     chatHistory.push({ role: 'assistant', content: reply });
     addMessage('artist', reply, a.nameZh);
@@ -2655,10 +2712,10 @@ checkOnline();
 
 // Init
 applyLang();
-updateSalonLang();
 drawConnections();
 setupConnectionHovers();
 buildMobileList();
+salonBuildTopics();
 </script>
 
 <div id="offlineBadge" class="offline-badge">📵 离线模式 — 聊天需要联网</div>
