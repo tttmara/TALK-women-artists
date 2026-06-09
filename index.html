@@ -1427,15 +1427,19 @@
     <div class="typing-dot"></div>
     <div class="typing-dot"></div>
   </div>
-  <div class="chat-input-area">
-    <textarea class="chat-input" id="chatInput" placeholder="向她提问… Ask her anything…" rows="1"></textarea>
-    <button class="send-btn" id="sendBtn">
-      <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-    </button>
+  <div class="static-note" id="staticNote">
+    <svg viewBox="0 0 24 24" style="width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <span id="staticNoteText">点击上方问题与她对话</span>
   </div>
 </div>
 
 <script>
+
+// ═══════════════════════════════════════════════════
+//  API PROXY — DeepSeek via Cloudflare Worker
+//  部署后替换为你的 Worker 地址
+// ═══════════════════════════════════════════════════
+const WORKER_URL = 'https://talk-women-artists-api.tmu32491.workers.dev/api';
 
 // ═══════════════════════════════════════════════════
 //  WIKI LINKS
@@ -1521,7 +1525,7 @@ function applyLang() {
   document.getElementById('chatBtnLabel').textContent    = u.chatBtn;
   document.getElementById('backLabel').textContent       = u.backLabel;
   updateSalonLang();
-  document.getElementById('chatInput').placeholder       = u.placeholder;
+  // chatInput removed in this version
   document.querySelectorAll('.lang-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.lang === LANG);
   });
@@ -2333,8 +2337,6 @@ function closeModal() {
 //  CHAT
 // ═══════════════════════════════════════════════════
 const chatPage    = document.getElementById('chat-page');
-const chatInput   = document.getElementById('chatInput');
-const sendBtn     = document.getElementById('sendBtn');
 const typingEl    = document.getElementById('typingIndicator');
 const messagesEl  = document.getElementById('chatMessages');
 
@@ -2364,7 +2366,6 @@ function openChat(key) {
   chatPage.classList.add('open');
   addMessage('artist', a.greeting[LANG], a.nameZh);
   showPresets(key);
-  chatInput.focus();
 }
 
 // ── PRESET BAR (3 random, reshuffled each time) ──
@@ -2418,12 +2419,12 @@ function showPresets(key) {
   });
 
   bar.appendChild(chips);
-  document.querySelector('.chat-input-area').before(bar);
+  const anchor = document.getElementById('staticNote') || document.querySelector('.chat-input-area');
+  if (anchor) anchor.before(bar);
 }
 
 function showTypingThenReply(text, name, key) {
   isTyping = true;
-  sendBtn.disabled = true;
   messagesEl.appendChild(typingEl);
   typingEl.classList.add('show');
   messagesEl.scrollTop = messagesEl.scrollHeight;
@@ -2433,8 +2434,6 @@ function showTypingThenReply(text, name, key) {
     chatHistory.push({ role: 'assistant', content: text });
     addMessage('artist', text, name);
     isTyping = false;
-    sendBtn.disabled = false;
-    // Show fresh 3 random presets again
     showPresets(key);
   }, 700 + Math.random() * 600);
 }
@@ -2456,63 +2455,7 @@ function addMessage(role, text, name) {
   return div;
 }
 
-async function sendMessage() {
-  const text = chatInput.value.trim();
-  if (!text || isTyping || !currentArtist) return;
-  const a = ARTISTS[currentArtist];
-  const u = UI[LANG];
-
-  removePresetBar();
-  addMessage('user', text, u.youLabel);
-  chatHistory.push({ role: 'user', content: text });
-
-  chatInput.value = '';
-  chatInput.style.height = 'auto';
-  isTyping = true;
-  sendBtn.disabled = true;
-
-  messagesEl.appendChild(typingEl);
-  typingEl.classList.add('show');
-  messagesEl.scrollTop = messagesEl.scrollHeight;
-
-  try {
-    const resp = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 300,
-        system: a.systemPrompt[LANG],
-        messages: chatHistory
-      })
-    });
-    const data = await resp.json();
-    typingEl.classList.remove('show');
-    const reply = data.content?.[0]?.text || u.silence;
-    chatHistory.push({ role: 'assistant', content: reply });
-    addMessage('artist', reply, a.nameZh);
-  } catch {
-    typingEl.classList.remove('show');
-    addMessage('artist', u.error, a.nameZh);
-  }
-
-  isTyping = false;
-  sendBtn.disabled = false;
-  // Show fresh presets after free-form reply too
-  showPresets(currentArtist);
-  chatInput.focus();
-}
-
-sendBtn.addEventListener('click', sendMessage);
-chatInput.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
-});
-chatInput.addEventListener('input', () => {
-  chatInput.style.height = 'auto';
-  chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + 'px';
-});
-
-
+// Free-input sendMessage removed
 // ═══════════════════════════════════════════════════
 //  CONNECTION LINES
 // ═══════════════════════════════════════════════════
