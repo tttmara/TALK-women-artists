@@ -86,6 +86,14 @@
     width: 100%;
     height: auto;
   }
+  .map-svg-container svg#connection-svg {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    top: 0 !important;
+    left: 0 !important;
+  }
 
   /* ── PINS ── */
   .pin {
@@ -608,23 +616,47 @@
   #connection-svg {
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
     pointer-events: none;
     z-index: 15;
     overflow: visible;
   }
-  .conn-line {
-    stroke: #b8a8d8;
-    stroke-width: 1.2;
-    stroke-dasharray: 8 5;
-    stroke-dashoffset: 200;
-    fill: none;
-    opacity: 0;
-    transition: opacity 0.3s;
+  .conn-line-el {
+    position: absolute;
+    height: 2.5px;
+    background: transparent;
+    transform-origin: 0 50%;
+    pointer-events: none;
   }
-  .conn-line.visible { opacity: 1; }
-  .conn-line.highlight { stroke: #7a5aaa; stroke-width: 2; opacity: 1; }
+  .conn-line-el::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      #9b7fc8 0px, #9b7fc8 8px,
+      transparent 8px, transparent 12px
+    );
+    opacity: 0.75;
+    transition: opacity 0.2s;
+  }
+  .conn-line-el.highlight::after {
+    opacity: 1;
+    background: repeating-linear-gradient(
+      90deg,
+      #6a3faa 0px, #6a3faa 8px,
+      transparent 8px, transparent 12px
+    );
+  }
+  /* Hit area: full-height invisible sibling for hover */
+  .conn-hit-el {
+    position: absolute;
+    height: 22px;
+    background: transparent;
+    transform-origin: 0 50%;
+    cursor: crosshair;
+    z-index: 14;
+    pointer-events: auto;
+  }
   .conn-tooltip {
     position: absolute;
     background: rgba(240,237,248,0.97);
@@ -638,9 +670,8 @@
     z-index: 50;
     opacity: 0;
     transition: opacity 0.2s;
-    white-space: nowrap;
-    max-width: 220px;
     white-space: normal;
+    max-width: 200px;
     line-height: 1.45;
     box-shadow: 0 2px 8px rgba(61,90,62,0.12);
   }
@@ -904,14 +935,7 @@
   }
 
   /* ── CONNECTION LINE animation ── */
-  @keyframes dashDraw {
-    from { stroke-dashoffset: 200; }
-    to   { stroke-dashoffset: 0; }
-  }
-  .conn-line.visible {
-    stroke-dashoffset: 0;
-    animation: dashDraw 1.2s ease both;
-  }
+  /* conn-line.visible handled in CSS above */
 
   /* ── CHAT header layout fix ── */
   .chat-header {
@@ -1311,23 +1335,23 @@
         <div class="pin-body"><div class="pin-dot"></div>
           <div class="pin-label"><span class="pin-zh">玛丽·卡萨特</span><span class="pin-en">Mary Cassatt</span></div></div>
       </div>
-      <div class="pin" data-artist="morisot"     style="left:44%;  top:24%">
+      <div class="pin" data-artist="morisot"     style="left:44%;  top:22%">
         <div class="pin-body"><div class="pin-dot"></div>
           <div class="pin-label"><span class="pin-zh">贝尔特·莫里索</span><span class="pin-en">Berthe Morisot</span></div></div>
       </div>
-      <div class="pin" data-artist="hepworth"    style="left:42%;  top:20%">
+      <div class="pin" data-artist="hepworth"    style="left:38%;  top:18%">
         <div class="pin-body"><div class="pin-dot"></div>
           <div class="pin-label"><span class="pin-zh">芭芭拉·赫普沃斯</span><span class="pin-en">Barbara Hepworth</span></div></div>
       </div>
-      <div class="pin" data-artist="kollwitz"    style="left:48%;  top:18%">
+      <div class="pin" data-artist="kollwitz"    style="left:50%;  top:17%">
         <div class="pin-body"><div class="pin-dot"></div>
           <div class="pin-label"><span class="pin-zh">凯绥·珂勒惠支</span><span class="pin-en">Käthe Kollwitz</span></div></div>
       </div>
-      <div class="pin" data-artist="anguissola"  style="left:48%;  top:29%">
+      <div class="pin" data-artist="anguissola"  style="left:47%;  top:30%">
         <div class="pin-body"><div class="pin-dot"></div>
           <div class="pin-label"><span class="pin-zh">索福尼斯巴·安圭索拉</span><span class="pin-en">Sofonisba Anguissola</span></div></div>
       </div>
-      <div class="pin" data-artist="gentileschi" style="left:50%;  top:32%">
+      <div class="pin" data-artist="gentileschi" style="left:50%;  top:34%">
         <div class="pin-body"><div class="pin-dot"></div>
           <div class="pin-label"><span class="pin-zh">真蒂莱斯基</span><span class="pin-en">Artemisia Gentileschi</span></div></div>
       </div>
@@ -1341,7 +1365,7 @@
       </div>
 
       <!-- CONNECTION LINES OVERLAY -->
-      <svg id="connection-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+      <div id="connection-svg"></div>
       <!-- TOOLTIP -->
       <div id="conn-tooltip" class="conn-tooltip"></div>
     </div>
@@ -1369,8 +1393,14 @@
     <div class="salon-messages" id="salonMessages">
       <div class="salon-welcome" id="salonWelcome">
         <strong id="salonWelcomeTitle">欢迎来到沙龙</strong>
-        <span id="salonWelcomeText">在这里，十位来自不同时代与国家的女性艺术家同聚一堂。<br>选择一个话题，聆听她们跨越时代的回应。</span>
+        <span id="salonWelcomeText">在这里，十位来自不同时代与国家的女性艺术家同聚一堂。<br>选择一个话题，或自由提问，她们将各自回应。</span>
       </div>
+    </div>
+    <div class="salon-input-area">
+      <textarea class="salon-input" id="salonInput" rows="1" placeholder="提出一个问题或观点…"></textarea>
+      <button class="salon-send" id="salonSend">
+        <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
     </div>
   </div>
 </div>
@@ -1428,7 +1458,7 @@
     <div class="typing-dot"></div>
   </div>
   <div class="static-note" id="staticNote">
-    <svg viewBox="0 0 24 24" style="width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <svg viewBox="0 0 24 24" style="width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;flex-shrink:0;opacity:.6"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
     <span id="staticNoteText">点击上方问题与她对话</span>
   </div>
 </div>
@@ -1437,7 +1467,6 @@
 
 // ═══════════════════════════════════════════════════
 //  API PROXY — DeepSeek via Cloudflare Worker
-//  部署后替换为你的 Worker 地址
 // ═══════════════════════════════════════════════════
 const WORKER_URL = 'https://talk-women-artists-api.tmu32491.workers.dev/api';
 
@@ -1525,7 +1554,6 @@ function applyLang() {
   document.getElementById('chatBtnLabel').textContent    = u.chatBtn;
   document.getElementById('backLabel').textContent       = u.backLabel;
   updateSalonLang();
-  // chatInput removed in this version
   document.querySelectorAll('.lang-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.lang === LANG);
   });
@@ -2419,7 +2447,7 @@ function showPresets(key) {
   });
 
   bar.appendChild(chips);
-  const anchor = document.getElementById('staticNote') || document.querySelector('.chat-input-area');
+  const anchor = document.getElementById('staticNote');
   if (anchor) anchor.before(bar);
 }
 
@@ -2455,14 +2483,16 @@ function addMessage(role, text, name) {
   return div;
 }
 
-// Free-input sendMessage removed
+// ═══════════════════════════════════════════════════
+//  FREE-FORM CHAT — removed in this version (preset chips only)
+// ═══════════════════════════════════════════════════
+
 // ═══════════════════════════════════════════════════
 //  CONNECTION LINES
 // ═══════════════════════════════════════════════════
 const CONNECTIONS = [
   { from: 'cassatt',     to: 'morisot',     zh: '同为印象派核心成员，德加引介卡萨特加入该运动', en: 'Both core Impressionists — Degas introduced Cassatt to the group', fr: 'Toutes deux au cœur de l\'Impressionnisme' },
   { from: 'anguissola',  to: 'gentileschi', zh: '安圭索拉开创了女性肖像传统，真蒂莱斯基继承并激进化了这一遗产', en: 'Anguissola pioneered female portraiture; Gentileschi radicalized her legacy', fr: 'Anguissola pionnière du portrait féminin ; Gentileschi en radicalisa l\'héritage' },
-  { from: 'morisot',     to: 'cassatt',     zh: '两人是印象派中仅有的两位重要女性，互相尊重与影响', en: 'The only two major women in Impressionism — mutual respect and influence', fr: 'Les deux seules femmes majeures de l\'Impressionnisme' },
   { from: 'hepworth',    to: 'kollwitz',    zh: '同为20世纪欧洲最重要的女性雕塑/版画大师，共同拓展了女性在现代艺术中的话语权', en: 'Both defining European women artists of the 20th century, expanding women\'s voice in modern art', fr: 'Deux artistes européennes définissant le XXe siècle' },
   { from: 'kahlo',       to: 'okeeffe',     zh: '同代的女性现代主义先锋，卡罗曾访问奥基弗于纽约，二人有过短暂而深刻的交流', en: 'Contemporary female modernist pioneers — Kahlo visited O\'Keeffe in New York; a brief but meaningful encounter', fr: 'Pionnières féministes modernistes contemporaines — Kahlo rendit visite à O\'Keeffe à New York' },
 ];
@@ -2472,76 +2502,159 @@ const PIN_POS = {
   kahlo:       { x: 13,  y: 52 },
   okeeffe:     { x: 9,   y: 37 },
   cassatt:     { x: 17,  y: 35 },
-  morisot:     { x: 44,  y: 24 },
-  hepworth:    { x: 42,  y: 20 },
-  kollwitz:    { x: 48,  y: 18 },
-  anguissola:  { x: 48,  y: 29 },
-  gentileschi: { x: 50,  y: 32 },
+  morisot:     { x: 44,  y: 22 },
+  hepworth:    { x: 38,  y: 18 },
+  kollwitz:    { x: 50,  y: 17 },
+  anguissola:  { x: 47,  y: 30 },
+  gentileschi: { x: 50,  y: 34 },
   guan:        { x: 76,  y: 35 },
   kngwarreye:  { x: 81,  y: 74 },
 };
 
+function getPinCenter(key) {
+  const pin = document.querySelector(`.pin[data-artist="${key}"] .pin-dot`);
+  const container = document.getElementById('mapContainer');
+  if (!pin || !container) return null;
+  const pr = pin.getBoundingClientRect();
+  const cr = container.getBoundingClientRect();
+  return {
+    x: pr.left + pr.width  / 2 - cr.left,
+    y: pr.top  + pr.height / 2 - cr.top
+  };
+}
+
+function makeDivLine(x1, y1, x2, y2, className, idx) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const length = Math.sqrt(dx * dx + dy * dy);
+  const angle  = Math.atan2(dy, dx) * 180 / Math.PI;
+  const el = document.createElement('div');
+  el.className = className;
+  el.style.left   = x1 + 'px';
+  el.style.top    = y1 + 'px';
+  el.style.width  = length + 'px';
+  el.style.transform = `rotate(${angle}deg)`;
+  el.dataset.idx = idx;
+  return el;
+}
+
 function drawConnections() {
-  const svg = document.getElementById('connection-svg');
-  svg.innerHTML = '';
+  const container = document.getElementById('mapContainer');
+  const svg = document.getElementById('connection-svg'); // now a div
+  if (!container || !svg) return;
+  // Remove old lines but keep tooltip
+  svg.querySelectorAll('.conn-line-el, .conn-hit-el').forEach(el => el.remove());
+
   CONNECTIONS.forEach((c, i) => {
-    const from = PIN_POS[c.from];
-    const to   = PIN_POS[c.to];
+    const from = getPinCenter(c.from);
+    const to   = getPinCenter(c.to);
     if (!from || !to) return;
-    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-    line.setAttribute('x1', from.x);
-    line.setAttribute('y1', from.y);
-    line.setAttribute('x2', to.x);
-    line.setAttribute('y2', to.y);
-    line.setAttribute('class', 'conn-line');
-    line.dataset.idx = i;
+
+    // Visible dashed line
+    const line = makeDivLine(from.x, from.y, from.x + (to.x - from.x), from.y + (to.y - from.y),
+      'conn-line-el', i);
     svg.appendChild(line);
+
+    // Wide invisible hit area (centered on the line)
+    const hit = makeDivLine(from.x, from.y, to.x, to.y, 'conn-hit-el', i);
+    hit.style.top = (from.y - 10) + 'px'; // center the 22px hit area
+    svg.appendChild(hit);
   });
-  // Show all lines
-  setTimeout(() => {
-    svg.querySelectorAll('.conn-line').forEach(l => l.classList.add('visible'));
-  }, 400);
+
+  // Bind hover events immediately — elements now exist in the DOM
+  bindConnHovers();
+}
+
+function bindConnHovers() {
+  const svg     = document.getElementById('connection-svg');
+  const tooltip = document.getElementById('conn-tooltip');
+  if (!svg) return;
+
+  svg.querySelectorAll('.conn-hit-el').forEach(hit => {
+    const idx = parseInt(hit.dataset.idx);
+    const c   = CONNECTIONS[idx];
+    if (!c) return;
+    hit.addEventListener('mouseenter', () => {
+      const line = svg.querySelector(`.conn-line-el[data-idx="${idx}"]`);
+      if (line) line.classList.add('highlight');
+      const from = getPinCenter(c.from);
+      const to   = getPinCenter(c.to);
+      if (from && to && tooltip) {
+        tooltip.style.left    = ((from.x + to.x) / 2 - 70) + 'px';
+        tooltip.style.top     = ((from.y + to.y) / 2 - 38) + 'px';
+        tooltip.textContent   = c[LANG] || c.zh;
+        tooltip.style.opacity = '1';
+      }
+    });
+    hit.addEventListener('mouseleave', () => {
+      const line = svg.querySelector(`.conn-line-el[data-idx="${idx}"]`);
+      if (line) line.classList.remove('highlight');
+      if (tooltip) tooltip.style.opacity = '0';
+    });
+  });
 }
 
 function setupConnectionHovers() {
-  const tooltip = document.getElementById('conn-tooltip');
-  const container = document.getElementById('mapContainer');
-
+  // Pin hover: highlight lines connected to this pin
+  const svg = document.getElementById('connection-svg');
   document.querySelectorAll('.pin').forEach(pin => {
     const key = pin.dataset.artist;
     pin.addEventListener('mouseenter', () => {
-      // Highlight relevant connections
-      const svg = document.getElementById('connection-svg');
-      svg.querySelectorAll('.conn-line').forEach(line => {
+      svg.querySelectorAll('.conn-line-el').forEach(line => {
         const idx = parseInt(line.dataset.idx);
         const c = CONNECTIONS[idx];
-        if (c.from === key || c.to === key) {
-          line.classList.add('highlight');
-          // Show tooltip near midpoint
-          const from = PIN_POS[c.from];
-          const to   = PIN_POS[c.to];
-          const mx = (from.x + to.x) / 2;
-          const my = (from.y + to.y) / 2;
-          const rect = container.getBoundingClientRect();
-          tooltip.style.left = (rect.width * mx / 100 - 60) + 'px';
-          tooltip.style.top  = (rect.height * my / 100 - 38) + 'px';
-          tooltip.textContent = c[LANG] || c.zh;
-          tooltip.style.opacity = '1';
-        } else {
-          line.classList.remove('highlight');
-          line.classList.add('visible');
-        }
+        if (c && (c.from === key || c.to === key)) line.classList.add('highlight');
       });
     });
     pin.addEventListener('mouseleave', () => {
-      const svg = document.getElementById('connection-svg');
-      svg.querySelectorAll('.conn-line').forEach(l => {
-        l.classList.remove('highlight');
-        l.classList.add('visible');
-      });
-      tooltip.style.opacity = '0';
+      svg.querySelectorAll('.conn-line-el').forEach(l => l.classList.remove('highlight'));
+      const tooltip = document.getElementById('conn-tooltip');
+      if (tooltip) tooltip.style.opacity = '0';
     });
   });
+  // Hit-line hovers are bound directly inside drawConnections()
+  bindConnHovers();
+}
+
+window.addEventListener('resize', () => setTimeout(drawConnections, 80));
+
+function showConnTooltip(idx, container) {
+  const tooltip = document.getElementById('conn-tooltip');
+  const c = CONNECTIONS[idx];
+  if (!c) return;
+  const from = getPinCenter(c.from);
+  const to   = getPinCenter(c.to);
+  if (!from || !to) return;
+  const mx = (from.x + to.x) / 2;
+  const my = (from.y + to.y) / 2;
+  tooltip.style.left = Math.max(4, mx - 70) + 'px';
+  tooltip.style.top  = Math.max(4, my - 42) + 'px';
+  tooltip.textContent = c[LANG] || c.zh;
+  tooltip.style.opacity = '1';
+}
+
+function hideConnTooltip() {
+  document.getElementById('conn-tooltip').style.opacity = '0';
+}
+
+function highlightConn(key) {
+  const svg = document.getElementById('connection-svg');
+  svg.querySelectorAll('.conn-line-el').forEach(line => {
+    const idx = parseInt(line.dataset.idx);
+    const c = CONNECTIONS[idx];
+    if (c && (c.from === key || c.to === key)) {
+      line.classList.add('highlight');
+    } else {
+      line.classList.remove('highlight');
+    }
+  });
+}
+
+function resetConnHighlight() {
+  document.getElementById('connection-svg')
+    .querySelectorAll('.conn-line-el')
+    .forEach(l => l.classList.remove('highlight'));
+  const tooltip = document.getElementById('conn-tooltip');
+  if (tooltip) tooltip.style.opacity = '0';
 }
 
 // ═══════════════════════════════════════════════════
@@ -2653,12 +2766,192 @@ window.addEventListener('online',  checkOnline);
 window.addEventListener('offline', checkOnline);
 checkOnline();
 
+// ═══════════════════════════════════════════════════
+//  SALON — free-form chat (via DeepSeek API)
+// ═══════════════════════════════════════════════════
+let salonBusy = false;
+const salonInputEl = document.getElementById('salonInput');
+const salonSendEl  = document.getElementById('salonSend');
+
+function salonAddMsg(role, initial, name, text, isUser) {
+  const welcome = document.getElementById('salonWelcome');
+  if (welcome) welcome.remove();
+
+  const msgs = document.getElementById('salonMessages');
+  const wrap = document.createElement('div');
+  wrap.className = 'salon-msg' + (isUser ? ' user-msg' : '');
+
+  const av = document.createElement('div');
+  av.className = 'salon-avatar' + (isUser ? ' user-avatar' : '');
+  av.textContent = initial;
+
+  const bw = document.createElement('div');
+  bw.className = 'salon-bubble-wrap';
+
+  const nm = document.createElement('div');
+  nm.className = 'salon-name';
+  nm.textContent = name;
+
+  const bb = document.createElement('div');
+  bb.className = 'salon-bubble';
+  bb.textContent = text;
+
+  bw.appendChild(nm);
+  bw.appendChild(bb);
+  wrap.appendChild(av);
+  wrap.appendChild(bw);
+  msgs.appendChild(wrap);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function salonAddDivider(text) {
+  const msgs = document.getElementById('salonMessages');
+  const d = document.createElement('div');
+  d.className = 'salon-divider';
+  d.textContent = text;
+  msgs.appendChild(d);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function salonAddTyping(key) {
+  const a = ARTISTS[key];
+  const id = `salon-typing-${key}`;
+  if (document.getElementById(id)) return;
+
+  const msgs = document.getElementById('salonMessages');
+  const wrap = document.createElement('div');
+  wrap.className = 'salon-msg';
+  wrap.id = id;
+
+  const av = document.createElement('div');
+  av.className = 'salon-avatar';
+  av.textContent = a.initial;
+
+  const bw = document.createElement('div');
+  bw.className = 'salon-bubble-wrap';
+
+  const nm = document.createElement('div');
+  nm.className = 'salon-name';
+  nm.textContent = a.nameZh;
+
+  const dots = document.createElement('div');
+  dots.className = 'salon-typing';
+  dots.innerHTML = `<div class="salon-typing-dots">
+    <div class="salon-typing-dot"></div>
+    <div class="salon-typing-dot"></div>
+    <div class="salon-typing-dot"></div>
+  </div>`;
+
+  bw.appendChild(nm);
+  bw.appendChild(dots);
+  wrap.appendChild(av);
+  wrap.appendChild(bw);
+  msgs.appendChild(wrap);
+  msgs.scrollTop = msgs.scrollHeight;
+  return id;
+}
+
+function salonRemoveTyping(key) {
+  const el = document.getElementById(`salon-typing-${key}`);
+  if (el) el.remove();
+}
+
+async function salonAskOne(key, question) {
+  const a = ARTISTS[key];
+  salonAddTyping(key);
+
+  const salonSystem = {
+    zh: `你是${a.nameZh}（${a.nameEn}），${a.desc.zh}。这是一场跨越时代的艺术家沙龙。请用第一人称，以${a.nameZh}的口吻简短回应——真实、个性化，体现你的时代背景与艺术观点。不超过70字，不要重复提问，直接表达观点。`,
+    en: `You are ${a.nameEn} (${a.desc.en}). This is a cross-century salon of women artists. Respond in first person as ${a.nameEn} — authentic, personal, reflecting your era and perspective. Under 60 words. Do not repeat the question.`,
+    fr: `Vous êtes ${a.nameFr} (${a.desc.fr}). Salon d'artistes féminines à travers les siècles. Répondez à la première personne — authentique, personnel. Moins de 60 mots. Ne répétez pas la question.`
+  };
+
+  try {
+    const res = await fetch(WORKER_URL, {
+      method: 'POST',
+      mode: 'cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'deepseek-chat',
+        max_tokens: 150,
+        messages: [
+          { role: 'system', content: salonSystem[LANG] || salonSystem.zh },
+          { role: 'user', content: question }
+        ]
+      })
+    });
+
+    const data = await res.json();
+    salonRemoveTyping(key);
+
+    if (data.error) {
+      const errMsg = data.error.message || JSON.stringify(data.error);
+      salonAddMsg('artist', a.initial, a.nameZh, '（API错误: ' + errMsg + '）', false);
+      return;
+    }
+
+    const reply = data.choices?.[0]?.message?.content || '…';
+    salonAddMsg('artist', a.initial, a.nameZh, reply, false);
+
+  } catch (e) {
+    salonRemoveTyping(key);
+    salonAddMsg('artist', a.initial, a.nameZh, '（网络错误: ' + e.message + '）', false);
+  }
+}
+
+async function runInBatches(keys, question, batchSize = 3, delay = 700) {
+  for (let i = 0; i < keys.length; i += batchSize) {
+    const batch = keys.slice(i, i + batchSize);
+    await Promise.all(batch.map(key => salonAskOne(key, question)));
+    if (i + batchSize < keys.length) {
+      await new Promise(r => setTimeout(r, delay));
+    }
+  }
+}
+
+async function salonSendQuestion() {
+  const q = salonInputEl.value.trim();
+  if (!q || salonBusy) return;
+
+  salonBusy = true;
+  salonSendEl.disabled = true;
+
+  const youLabels = { zh:'你', en:'You', fr:'Vous' };
+  salonAddMsg('user', '✦', youLabels[LANG] || '你', q, true);
+
+  const dividerText = { zh:'—— 她们的回应 ——', en:'—— Their Responses ——', fr:'—— Leurs Réponses ——' };
+  salonAddDivider(dividerText[LANG] || dividerText.zh);
+
+  salonInputEl.value = '';
+  salonInputEl.style.height = 'auto';
+
+  await runInBatches(SALON_ORDER, q, 3, 700);
+
+  salonBusy = false;
+  salonSendEl.disabled = false;
+  salonInputEl.focus();
+}
+
+salonSendEl.addEventListener('click', salonSendQuestion);
+salonInputEl.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); salonSendQuestion(); }
+});
+salonInputEl.addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+});
+
 // Init
 applyLang();
-drawConnections();
-setupConnectionHovers();
 buildMobileList();
 salonBuildTopics();
+// Draw connections after full layout paint
+window.addEventListener('load', () => {
+  drawConnections();
+  setupConnectionHovers();
+});
+// Also try after a short delay for cached loads
+setTimeout(() => { drawConnections(); setupConnectionHovers(); }, 300);
 </script>
 
 <div id="offlineBadge" class="offline-badge">📵 离线模式 — 聊天需要联网</div>
